@@ -107,8 +107,12 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
     await page.getByTestId("slider-padding-top-num").focus();
     await expect(page.getByTestId("devtools-overlay").first()).toBeVisible();
     await page.getByTestId("slider-gap-num").focus();
-    await expect(page.getByTestId("devtools-overlay").first()).toBeVisible();
-    await expect(page.getByTestId("devtools-overlay").first()).toContainText("gap:");
+    const gapTrack = page.getByTestId("devtools-gap-track").first();
+    await expect(gapTrack).toBeVisible();
+    const gapBox = await gapTrack.boundingBox();
+    expect(gapBox).not.toBeNull();
+    expect(gapBox!.width).toBeGreaterThan(0);
+    expect(gapBox!.height).toBeGreaterThan(0);
 
     await page.getByTestId("acc-background").click();
     await page.getByTestId("grad-type-radial").click();

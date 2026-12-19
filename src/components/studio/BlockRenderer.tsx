@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DevToolsGapGrid } from "@/components/studio/DevToolsGapGrid";
 import { formatUzs, t } from "@/lib/i18n";
 import {
   resolveBlockStyle,
@@ -167,17 +168,6 @@ export function BlockRenderer({
     "repeating-linear-gradient(-45deg, rgba(249,115,22,0.28) 0px, rgba(249,115,22,0.28) 5px, rgba(249,115,22,0.08) 5px, rgba(249,115,22,0.08) 10px)";
   const paddingHatch =
     "repeating-linear-gradient(-45deg, rgba(16,185,129,0.26) 0px, rgba(16,185,129,0.26) 5px, rgba(16,185,129,0.07) 5px, rgba(16,185,129,0.07) 10px)";
-  const gapHatch =
-    "repeating-linear-gradient(-45deg, rgba(168,85,247,0.32) 0px, rgba(168,85,247,0.32) 5px, rgba(168,85,247,0.10) 5px, rgba(168,85,247,0.10) 10px)";
-
-  const gapGridStyle: React.CSSProperties = showGapOverlay
-    ? {
-        backgroundImage: gapHatch,
-        outline: "1.5px dashed #A855F7",
-        outlineOffset: "2px",
-        position: "relative",
-      }
-    : {};
 
   return (
     <div
@@ -379,26 +369,16 @@ export function BlockRenderer({
               </span>
             </div>
           )}
-
-          {showGapOverlay && (
-            <div
-              data-testid="devtools-overlay"
-              aria-hidden
-              className="pointer-events-none absolute -top-5 right-0 z-30"
-            >
-              <span className="font-mono-num whitespace-nowrap rounded bg-[#9333EA] px-2 py-0.5 text-[10px] font-semibold text-white shadow">
-                gap: {s.gap}px
-              </span>
-            </div>
-          )}
           {block.type === "hero" && (
-            <div
+            <DevToolsGapGrid
+              showGap={showGapOverlay}
+              gapPx={s.gap}
               className={`grid items-center ${
                 s.layoutMode === "stacked" || breakpoint === "mobile"
                   ? "grid-cols-1"
                   : "grid-cols-12"
               }`}
-              style={{ gap: `${s.gap}px`, ...gapGridStyle }}
+              style={{ gap: `${s.gap}px` }}
             >
               <div
                 className={`flex flex-col gap-4 ${alignItemsClass} ${
@@ -481,7 +461,7 @@ export function BlockRenderer({
                   />
                 </div>
               )}
-            </div>
+            </DevToolsGapGrid>
           )}
 
           {block.type === "features" && (
@@ -497,12 +477,13 @@ export function BlockRenderer({
                   )}
                 {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
               </div>
-              <div
+              <DevToolsGapGrid
+                showGap={showGapOverlay}
+                gapPx={s.gap}
                 className="grid"
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
-                  ...gapGridStyle,
                 }}
               >
                 {(block.content.items ?? []).map((item) => (
@@ -532,7 +513,7 @@ export function BlockRenderer({
                     </p>
                   </div>
                 ))}
-              </div>
+              </DevToolsGapGrid>
             </div>
           )}
 
@@ -592,12 +573,13 @@ export function BlockRenderer({
                 </div>
               </div>
 
-              <div
+              <DevToolsGapGrid
+                showGap={showGapOverlay}
+                gapPx={s.gap}
                 className="grid"
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
-                  ...gapGridStyle,
                 }}
               >
                 {items
@@ -685,7 +667,7 @@ export function BlockRenderer({
                       </article>
                     );
                   })}
-              </div>
+              </DevToolsGapGrid>
             </div>
           )}
 
@@ -698,12 +680,13 @@ export function BlockRenderer({
                   })}
                 {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
               </div>
-              <div
+              <DevToolsGapGrid
+                showGap={showGapOverlay}
+                gapPx={s.gap}
                 className="grid"
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
-                  ...gapGridStyle,
                 }}
               >
                 {(block.content.stats ?? []).map((st) => (
@@ -728,7 +711,7 @@ export function BlockRenderer({
                     </div>
                   </div>
                 ))}
-              </div>
+              </DevToolsGapGrid>
             </div>
           )}
 
@@ -741,12 +724,13 @@ export function BlockRenderer({
                   })}
                 {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
               </div>
-              <div
+              <DevToolsGapGrid
+                showGap={showGapOverlay}
+                gapPx={s.gap}
                 className="grid"
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
-                  ...gapGridStyle,
                 }}
               >
                 {(block.content.tiers ?? []).map((tier) => (
@@ -794,7 +778,7 @@ export function BlockRenderer({
                     </span>
                   </div>
                 ))}
-              </div>
+              </DevToolsGapGrid>
             </div>
           )}
 
@@ -807,12 +791,13 @@ export function BlockRenderer({
                   })}
                 {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
               </div>
-              <div
+              <DevToolsGapGrid
+                showGap={showGapOverlay}
+                gapPx={s.gap}
                 className="grid"
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
-                  ...gapGridStyle,
                 }}
               >
                 {(block.content.testimonials ?? []).map((tm) => (
@@ -834,7 +819,7 @@ export function BlockRenderer({
                     </div>
                   </blockquote>
                 ))}
-              </div>
+              </DevToolsGapGrid>
             </div>
           )}
 
