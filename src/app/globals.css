@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+:root {
+  --studio-bg: #0E0F11;
+  --studio-panel: #16181C;
+  --studio-elevated: #1E2128;
+  --studio-hover: #252932;
+  --studio-border: #272B33;
+  --studio-border-strong: #343A46;
+  --studio-text: #F3F4F6;
+  --studio-muted: #9CA3AF;
+  --studio-subtle: #6B7280;
+  --studio-accent: #2563EB;
+  --studio-accent-hover: #3B82F6;
+  --studio-amber: #D97706;
+  --studio-emerald: #10B981;
+  --studio-indigo: #6366F1;
+  --studio-danger: #EF4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.font-mono-num {
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Тонкие кастомные скроллбары для независимых колонок */
+.studio-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #2E333E transparent;
+}
+
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: #2E333E;
+  border-radius: 999px;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb:hover {
+  background: #434B5B;
+}
+
+/* Стильные ползунки в духе Carbon & Precision */
+input[type="range"].studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #2A2F3A;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #F3F4F6;
+  border: 2px solid #2563EB;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type="range"].studio-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #FFFFFF;
+}
+
+/* Подсветка inline-редактируемого текста на холсте */
+.inline-editable {
+  outline: none;
+  border-radius: 3px;
+  transition: box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.inline-editable:hover {
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.45);
+}
+
+.inline-editable:focus {
+  box-shadow: inset 0 0 0 1.5px #2563EB;
+  background-color: rgba(37, 99, 235, 0.08);
+}
+
+/* Бренд-адаптация импортированных Chrome-блоков */
+.chrome-adapted {
+  background-color: var(--adapt-bg) !important;
+  color: var(--adapt-text) !important;
+  font-family: var(--adapt-body-font) !important;
+}
+
+.chrome-adapted h1,
+.chrome-adapted h2,
+.chrome-adapted h3,
+.chrome-adapted h4 {
+  font-family: var(--adapt-heading-font) !important;
+  color: var(--adapt-text) !important;
+}
+
+.chrome-adapted p,
+.chrome-adapted li,
+.chrome-adapted span {
+  color: inherit;
+}
+
+.chrome-adapted a,
+.chrome-adapted button {
+  background-color: var(--adapt-accent) !important;
+  color: var(--adapt-accent-text) !important;
+  border-color: var(--adapt-accent) !important;
+  border-radius: var(--adapt-btn-radius) !important;
+}
