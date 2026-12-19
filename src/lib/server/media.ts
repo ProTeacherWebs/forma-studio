@@ -1,0 +1,157 @@
+import { mkdir, readdir, readFile, stat, unlink } from "fs/promises";
+import path from "path";
+import sharp from "sharp";
+import type { MediaAsset } from "@/types/studio";
+
+export const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_IMAGE_DIMENSION = 1600;
+
+const ALLOWED_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+]);
+
+export function isSafeFilename(filename: string): boolean {
+  return /^[a-zA-Z0-9._-]+$/.test(filename) && !filename.includes("..");
+}
+
+function slugifyBaseName(originalName: string): string {
+  const withoutExt = originalName.replace(/\.[^/.]+$/, "");
+  const cleaned = withoutExt
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  return cleaned || "image";
+}
+
+export async function ensureUploadsDir(): Promise<void> {
+  await mkdir(UPLOADS_DIR, { recursive: true });
+}
+
+export async function processAndSaveUpload(file: File): Promise<MediaAsset> {
+  if (!file || typeof file.arrayBuffer !== "function") {
+    throw new Error("Файл не передан");
+  }
+  if (file.size <= 0) {
+    throw new Error("Файл пустой");
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("Максимальный размер файла — 10 МБ");
+  }
+  if (file.type && !ALLOWED_MIME_TYPES.has(file.type.toLowerCase())) {
+    throw new Error(
+      `Неподдерживаемый формат: ${file.type}. Разрешены PNG, JPG, WebP, AVIF, GIF.`
+    );
+  }
+
+  await ensureUploadsDir();
+
+  const arrayBuffer = await file.arrayBuffer();
+  const inputBuffer = Buffer.from(arrayBuffer);
+
+  const base = slugifyBaseName(file.name || "photo");
+  const uniqueSuffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const filename = `${base}-${uniqueSuffix}.webp`;
+  const targetPath = path.join(UPLOADS_DIR, filename);
+
+  const outputInfo = await sharp(inputBuffer)
+    .rotate()
+    .resize({
+      width: MAX_IMAGE_DIMENSION,
+      height: MAX_IMAGE_DIMENSION,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 82 })
+    .toFile(targetPath);
+
+  return {
+    filename,
+    originalName: file.name || filename,
+    url: `/api/media/file/${encodeURIComponent(filename)}`,
+    size: outputInfo.size,
+    width: outputInfo.width,
+    height: outputInfo.height,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export async function listMediaAssets(): Promise<MediaAsset[]> {
+  await ensureUploadsDir();
+  const entries = await readdir(UPLOADS_DIR);
+  const files = entries.filter(
+    (name) => isSafeFilename(name) && /\.(webp|png|jpe?g|avif|gif)$/i.test(name)
+  );
+
+  const assets = await Promise.all(
+    files.map(async (filename): Promise<MediaAsset | null> => {
+      try {
+        const fullPath = path.join(UPLOADS_DIR, filename);
+        const fileStat = await stat(fullPath);
+        const meta = await sharp(fullPath).metadata();
+        return {
+          filename,
+          originalName: filename,
+          url: `/api/media/file/${encodeURIComponent(filename)}`,
+          size: fileStat.size,
+          width: meta.width ?? 0,
+          height: meta.height ?? 0,
+          createdAt: fileStat.mtime.toISOString(),
+        };
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  return assets
+    .filter((a): a is MediaAsset => a !== null)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function deleteMediaAsset(filename: string): Promise<boolean> {
+  if (!isSafeFilename(filename)) {
+    return false;
+  }
+  const fullPath = path.join(UPLOADS_DIR, filename);
+  try {
+    await unlink(fullPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function readMediaFile(
+  filename: string
+): Promise<{ buffer: Buffer; contentType: string } | null> {
+  if (!isSafeFilename(filename)) {
+    return null;
+  }
+  const fullPath = path.join(UPLOADS_DIR, filename);
+  try {
+    const buffer = await readFile(fullPath);
+    const ext = path.extname(filename).toLowerCase();
+    const contentType =
+      ext === ".webp"
+        ? "image/webp"
+        : ext === ".png"
+          ? "image/png"
+          : ext === ".jpg" || ext === ".jpeg"
+            ? "image/jpeg"
+            : ext === ".avif"
+              ? "image/avif"
+              : ext === ".gif"
+                ? "image/gif"
+                : "application/octet-stream";
+    return { buffer, contentType };
+  } catch {
+    return null;
+  }
+}
