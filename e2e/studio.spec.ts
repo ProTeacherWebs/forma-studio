@@ -103,6 +103,28 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
       .poll(async () => heroSection.evaluate((el) => el.style.width))
       .toBe("92%");
 
+    // 3b. Проверка DevTools-визуализации расстояний и редактора градиентов (radial/linear)
+    await page.getByTestId("slider-padding-top-num").focus();
+    await expect(page.getByTestId("devtools-overlay").first()).toBeVisible();
+    await page.getByTestId("slider-gap-num").focus();
+    await expect(page.getByTestId("devtools-overlay").first()).toBeVisible();
+    await expect(page.getByTestId("devtools-overlay").first()).toContainText("gap:");
+
+    await page.getByTestId("acc-background").click();
+    await page.getByTestId("grad-type-radial").click();
+    await page.getByTestId("grad-stop-color-0").fill("#ff5500");
+    await page.getByTestId("grad-stop-pos-num-0").fill("20");
+    await page.getByTestId("grad-stop-pos-num-1").fill("80");
+    await expect
+      .poll(async () => heroSection.evaluate((el) => el.style.backgroundImage))
+      .toContain("radial-gradient");
+    await expect
+      .poll(async () => heroSection.evaluate((el) => el.style.backgroundImage))
+      .toContain("20%");
+    await expect
+      .poll(async () => heroSection.evaluate((el) => el.style.backgroundImage))
+      .toContain("80%");
+
     // 4. Загрузка реального PNG -> .webp и отображение без 404
     const pngBuffer = await sharp({
       create: {

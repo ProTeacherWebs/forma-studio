@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlignCenter,
   AlignLeft,
@@ -12,6 +12,7 @@ import {
   Smartphone,
   Tablet,
 } from "lucide-react";
+import { GradientEditor } from "@/components/studio/GradientEditor";
 import { t } from "@/lib/i18n";
 import {
   countBreakpointOverrides,
@@ -46,14 +47,6 @@ interface DesignInspectorProps {
 
 type AccordionKey = "layout" | "spacing" | "border" | "background" | "typography";
 
-const GRADIENT_PRESETS = [
-  { label: "Нет", value: "" },
-  { label: "Ink", value: "linear-gradient(135deg, #111318 0%, #1F2937 100%)" },
-  { label: "Cobalt", value: "linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)" },
-  { label: "Paper", value: "linear-gradient(180deg, #FBF9F5 0%, #EFE9DC 100%)" },
-  { label: "Slate", value: "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)" },
-];
-
 const COLOR_SWATCHES = [
   "",
   "#FFFFFF",
@@ -83,6 +76,24 @@ export function DesignInspector({
     background: false,
     typography: false,
   });
+
+  // Удерживаем подсветку расстояний на холсте, пока пользователь тянет ползунок мышкой
+  const activeDragHighlightRef = useRef<SpacingHighlight>(null);
+
+  useEffect(() => {
+    const handlePointerUp = () => {
+      if (activeDragHighlightRef.current) {
+        activeDragHighlightRef.current = null;
+        onSpacingHighlight(null);
+      }
+    };
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [onSpacingHighlight]);
 
   const s = resolveBlockStyle(design, breakpoint);
   const overrideCount = countBreakpointOverrides(design, breakpoint);
@@ -135,8 +146,16 @@ export function DesignInspector({
   ) => (
     <div
       className="flex flex-col gap-2"
-      onMouseEnter={() => highlight && onSpacingHighlight(highlight)}
-      onMouseLeave={() => highlight && onSpacingHighlight(null)}
+      onMouseEnter={() => {
+        if (highlight && !activeDragHighlightRef.current) {
+          onSpacingHighlight(highlight);
+        }
+      }}
+      onMouseLeave={() => {
+        if (highlight && !activeDragHighlightRef.current) {
+          onSpacingHighlight(null);
+        }
+      }}
     >
       <div className="flex items-center justify-between gap-2">
         {renderLabel(label, propKey)}
@@ -149,11 +168,16 @@ export function DesignInspector({
             max={max}
             step={step}
             onFocus={() => highlight && onSpacingHighlight(highlight)}
-            onBlur={() => highlight && onSpacingHighlight(null)}
+            onBlur={() => {
+              if (highlight && !activeDragHighlightRef.current) {
+                onSpacingHighlight(null);
+              }
+            }}
             onChange={(e) => {
               const num = Number(e.target.value);
               if (!Number.isNaN(num)) {
                 setProp(propKey, num as BlockStyleProps[typeof propKey]);
+                if (highlight) onSpacingHighlight(highlight);
               }
             }}
             className="font-mono-num w-12 bg-transparent text-right text-[12px] text-[#F3F4F6] outline-none"
@@ -169,11 +193,22 @@ export function DesignInspector({
         max={max}
         step={step}
         value={value}
-        onPointerDown={() => highlight && onSpacingHighlight(highlight)}
-        onPointerUp={() => highlight && onSpacingHighlight(null)}
-        onChange={(e) =>
-          setProp(propKey, Number(e.target.value) as BlockStyleProps[typeof propKey])
-        }
+        onPointerDown={() => {
+          if (highlight) {
+            activeDragHighlightRef.current = highlight;
+            onSpacingHighlight(highlight);
+          }
+        }}
+        onPointerUp={() => {
+          if (highlight) {
+            activeDragHighlightRef.current = null;
+            onSpacingHighlight(null);
+          }
+        }}
+        onChange={(e) => {
+          setProp(propKey, Number(e.target.value) as BlockStyleProps[typeof propKey]);
+          if (highlight) onSpacingHighlight(highlight);
+        }}
       />
     </div>
   );
@@ -276,9 +311,9 @@ export function DesignInspector({
         "layout",
         t(lang, "secLayout"),
         <>
-          {renderSliderRow(t(lang, "blockWidth"), "blockWidthPct", s.blockWidthPct, 50, 100, 1, "%", "slider-block-width")}
-          {renderSliderRow(t(lang, "containerWidth"), "containerMaxWidth", s.containerMaxWidth, 640, 1440, 20, "px", "slider-container-width")}
-          {renderSliderRow(t(lang, "minHeight"), "minHeight", s.minHeight, 0, 900, 10, "px", "slider-min-height")}
+          {renderSliderRow(t(lang, "blockWidth"), "blockWidthPct", s.blockWidthPct, 50, 100, 1, "%", "slider-block-width", "width")}
+          {renderSliderRow(t(lang, "containerWidth"), "containerMaxWidth", s.containerMaxWidth, 640, 1440, 20, "px", "slider-container-width", "container")}
+          {renderSliderRow(t(lang, "minHeight"), "minHeight", s.minHeight, 0, 900, 10, "px", "slider-min-height", "min-height")}
 
           {/* Горизонтальное выравнивание */}
           <div className="flex flex-col gap-2">
@@ -383,7 +418,7 @@ export function DesignInspector({
             </div>
           </div>
 
-          {renderSliderRow(t(lang, "gap"), "gap", s.gap, 8, 64, 4, "px", "slider-gap")}
+          {renderSliderRow(t(lang, "gap"), "gap", s.gap, 8, 64, 4, "px", "slider-gap", "gap")}
         </>
       )}
 
@@ -405,6 +440,8 @@ export function DesignInspector({
                 <button
                   key={pr.label}
                   type="button"
+                  onMouseEnter={() => onSpacingHighlight("padding")}
+                  onMouseLeave={() => onSpacingHighlight(null)}
                   onClick={() => {
                     let next = updateDesignProp(design, breakpoint, "paddingTop", pr.pt);
                     next = updateDesignProp(next, breakpoint, "paddingBottom", pr.pb);
@@ -419,11 +456,11 @@ export function DesignInspector({
             </div>
           </div>
 
-          {renderSliderRow(t(lang, "paddingTop"), "paddingTop", s.paddingTop, 0, 160, 4, "px", "slider-padding-top", "padding")}
-          {renderSliderRow(t(lang, "paddingBottom"), "paddingBottom", s.paddingBottom, 0, 160, 4, "px", "slider-padding-bottom", "padding")}
-          {renderSliderRow(t(lang, "paddingX"), "paddingX", s.paddingX, 0, 96, 4, "px", "slider-padding-x", "padding")}
-          {renderSliderRow(t(lang, "marginTop"), "marginTop", s.marginTop, 0, 120, 4, "px", "slider-margin-top", "margin")}
-          {renderSliderRow(t(lang, "marginBottom"), "marginBottom", s.marginBottom, 0, 120, 4, "px", "slider-margin-bottom", "margin")}
+          {renderSliderRow(t(lang, "paddingTop"), "paddingTop", s.paddingTop, 0, 160, 4, "px", "slider-padding-top", "padding-top")}
+          {renderSliderRow(t(lang, "paddingBottom"), "paddingBottom", s.paddingBottom, 0, 160, 4, "px", "slider-padding-bottom", "padding-bottom")}
+          {renderSliderRow(t(lang, "paddingX"), "paddingX", s.paddingX, 0, 96, 4, "px", "slider-padding-x", "padding-x")}
+          {renderSliderRow(t(lang, "marginTop"), "marginTop", s.marginTop, 0, 120, 4, "px", "slider-margin-top", "margin-top")}
+          {renderSliderRow(t(lang, "marginBottom"), "marginBottom", s.marginBottom, 0, 120, 4, "px", "slider-margin-bottom", "margin-bottom")}
         </>
       )}
 
@@ -557,26 +594,14 @@ export function DesignInspector({
             </div>
           </div>
 
-          {/* Градиенты */}
+          {/* Редактор градиента (Linear / Radial + цвета и границы) */}
           <div className="flex flex-col gap-2">
             {renderLabel(t(lang, "bgGradient"), "bgGradient")}
-            <div className="grid grid-cols-5 gap-1">
-              {GRADIENT_PRESETS.map((g) => (
-                <button
-                  key={g.label}
-                  type="button"
-                  onClick={() => setProp("bgGradient", g.value)}
-                  className={`h-8 rounded-md border text-[10px] font-semibold ${
-                    s.bgGradient === g.value
-                      ? "border-[#2563EB] text-white"
-                      : "border-[#272B33] text-[#D1D5DB]"
-                  }`}
-                  style={{ background: g.value || "#1E2128" }}
-                >
-                  {g.label}
-                </button>
-              ))}
-            </div>
+            <GradientEditor
+              lang={lang}
+              value={s.bgGradient}
+              onChange={(val) => setProp("bgGradient", val)}
+            />
           </div>
 
           {/* Фоновое изображение */}

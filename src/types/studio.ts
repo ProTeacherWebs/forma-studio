@@ -244,7 +244,19 @@ export interface SiteProject {
   items: CmsItem[];
 }
 
-export type SpacingHighlight = "padding" | "margin" | null;
+export type SpacingHighlight =
+  | "padding"
+  | "padding-top"
+  | "padding-bottom"
+  | "padding-x"
+  | "margin"
+  | "margin-top"
+  | "margin-bottom"
+  | "gap"
+  | "width"
+  | "container"
+  | "min-height"
+  | null;
 
 export type StudioRailMode = "editor" | "chrome" | "cms" | "media" | "templates";
 export type LeftTab = "layers" | "blocks" | "chrome";

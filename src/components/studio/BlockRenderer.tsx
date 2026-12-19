@@ -83,8 +83,6 @@ export function BlockRenderer({
     width: `${s.blockWidthPct}%`,
     marginLeft: "auto",
     marginRight: "auto",
-    marginTop: `${s.marginTop}px`,
-    marginBottom: `${s.marginBottom}px`,
     paddingTop: `${s.paddingTop}px`,
     paddingBottom: `${s.paddingBottom}px`,
     paddingLeft: `${s.paddingX}px`,
@@ -104,7 +102,7 @@ export function BlockRenderer({
     fontSize: `${s.bodySize}px`,
     lineHeight: s.lineHeight,
     position: "relative",
-    transition: "padding 0.12s ease, margin 0.12s ease, border-radius 0.12s ease",
+    transition: "padding 0.08s ease, width 0.08s ease, border-radius 0.12s ease",
   };
 
   const headingStyle: React.CSSProperties = {
@@ -151,52 +149,248 @@ export function BlockRenderer({
     </Tag>
   );
 
-  // Подсветка зон отступов (padding / margin) прямо на холсте (ответ #7 пользователя)
-  const showPaddingOverlay = isSelected && spacingHighlight === "padding";
-  const showMarginOverlay = isSelected && spacingHighlight === "margin";
+  // DevTools Box-Model подсветка всех расстояний и размеров прямо на холсте
+  const hl = isSelected ? spacingHighlight : null;
+  const showMarginOverlay =
+    hl === "margin" || hl === "margin-top" || hl === "margin-bottom";
+  const showPaddingOverlay =
+    hl === "padding" ||
+    hl === "padding-top" ||
+    hl === "padding-bottom" ||
+    hl === "padding-x";
+  const showGapOverlay = hl === "gap";
+  const showWidthOverlay = hl === "width";
+  const showContainerOverlay = hl === "container";
+  const showMinHeightOverlay = hl === "min-height";
+
+  const marginHatch =
+    "repeating-linear-gradient(-45deg, rgba(249,115,22,0.28) 0px, rgba(249,115,22,0.28) 5px, rgba(249,115,22,0.08) 5px, rgba(249,115,22,0.08) 10px)";
+  const paddingHatch =
+    "repeating-linear-gradient(-45deg, rgba(16,185,129,0.26) 0px, rgba(16,185,129,0.26) 5px, rgba(16,185,129,0.07) 5px, rgba(16,185,129,0.07) 10px)";
+  const gapHatch =
+    "repeating-linear-gradient(-45deg, rgba(168,85,247,0.32) 0px, rgba(168,85,247,0.32) 5px, rgba(168,85,247,0.10) 5px, rgba(168,85,247,0.10) 10px)";
+
+  const gapGridStyle: React.CSSProperties = showGapOverlay
+    ? {
+        backgroundImage: gapHatch,
+        outline: "1.5px dashed #A855F7",
+        outlineOffset: "2px",
+        position: "relative",
+      }
+    : {};
 
   return (
-    <div className="relative w-full">
+    <div
+      className="relative w-full"
+      style={{
+        paddingTop: `${s.marginTop}px`,
+        paddingBottom: `${s.marginBottom}px`,
+      }}
+    >
+      {/* Оранжевый DevTools Margin Overlay (верх + низ) */}
       {showMarginOverlay && (
         <div
+          data-testid="devtools-overlay"
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-center bg-[#D97706]/20 border-y border-dashed border-[#D97706]"
-          style={{ height: `${Math.max(s.marginTop, 16)}px` }}
+          className="pointer-events-none absolute inset-0 z-30"
         >
-          <span className="font-mono-num rounded bg-[#D97706] px-1.5 py-0.5 text-[10px] font-semibold text-white">
-            margin-top: {s.marginTop}px
-          </span>
+          <div
+            className="absolute inset-x-0 top-0 z-30 flex items-center justify-center border-y border-dashed border-[#F97316]"
+            style={{
+              height: `${s.marginTop}px`,
+              minHeight: s.marginTop === 0 ? "2px" : undefined,
+              backgroundImage: s.marginTop > 0 ? marginHatch : undefined,
+              opacity: hl === "margin-bottom" ? 0.45 : 1,
+            }}
+          >
+            <span className="font-mono-num rounded bg-[#EA580C] px-1.5 py-0.5 text-[10px] font-semibold text-white shadow">
+              margin-top: {s.marginTop}px
+            </span>
+          </div>
+          <div
+            className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-center border-y border-dashed border-[#F97316]"
+            style={{
+              height: `${s.marginBottom}px`,
+              minHeight: s.marginBottom === 0 ? "2px" : undefined,
+              backgroundImage: s.marginBottom > 0 ? marginHatch : undefined,
+              opacity: hl === "margin-top" ? 0.45 : 1,
+            }}
+          >
+            <span className="font-mono-num rounded bg-[#EA580C] px-1.5 py-0.5 text-[10px] font-semibold text-white shadow">
+              margin-bottom: {s.marginBottom}px
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Оранжевая подсветка боковых auto-margin при width < 100% */}
+      {showWidthOverlay && s.blockWidthPct < 100 && (
+        <div aria-hidden className="pointer-events-none">
+          <div
+            className="absolute left-0 top-0 bottom-0 z-20 border-r border-dashed border-[#F97316]"
+            style={{
+              width: `${(100 - s.blockWidthPct) / 2}%`,
+              backgroundImage: marginHatch,
+            }}
+          />
+          <div
+            className="absolute right-0 top-0 bottom-0 z-20 border-l border-dashed border-[#F97316]"
+            style={{
+              width: `${(100 - s.blockWidthPct) / 2}%`,
+              backgroundImage: marginHatch,
+            }}
+          />
         </div>
       )}
 
       <section data-block-id={block.id} data-block-type={block.type} style={sectionStyle}>
+        {/* Изумрудный DevTools Padding Overlay (все 4 стороны + Content Box) */}
         {showPaddingOverlay && (
-          <>
+          <div
+            data-testid="devtools-overlay"
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-30"
+          >
             <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-center bg-[#10B981]/18 border-b border-dashed border-[#10B981]"
-              style={{ height: `${Math.max(s.paddingTop, 16)}px` }}
+              className="absolute inset-x-0 top-0 z-30 flex items-center justify-center border-b border-dashed border-[#10B981]"
+              style={{
+                height: `${s.paddingTop}px`,
+                minHeight: s.paddingTop === 0 ? "2px" : undefined,
+                backgroundImage: s.paddingTop > 0 ? paddingHatch : undefined,
+                opacity: hl === "padding" || hl === "padding-top" ? 1 : 0.45,
+              }}
             >
-              <span className="font-mono-num rounded bg-[#10B981] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+              <span className="font-mono-num rounded bg-[#059669] px-1.5 py-0.5 text-[10px] font-semibold text-white shadow">
                 padding-top: {s.paddingTop}px
               </span>
             </div>
             <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-center bg-[#10B981]/18 border-t border-dashed border-[#10B981]"
-              style={{ height: `${Math.max(s.paddingBottom, 16)}px` }}
+              className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-center border-t border-dashed border-[#10B981]"
+              style={{
+                height: `${s.paddingBottom}px`,
+                minHeight: s.paddingBottom === 0 ? "2px" : undefined,
+                backgroundImage: s.paddingBottom > 0 ? paddingHatch : undefined,
+                opacity: hl === "padding" || hl === "padding-bottom" ? 1 : 0.45,
+              }}
             >
-              <span className="font-mono-num rounded bg-[#10B981] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+              <span className="font-mono-num rounded bg-[#059669] px-1.5 py-0.5 text-[10px] font-semibold text-white shadow">
                 padding-bottom: {s.paddingBottom}px
               </span>
             </div>
-          </>
+            <div
+              className="absolute left-0 z-30 flex items-center justify-center border-r border-dashed border-[#10B981]"
+              style={{
+                width: `${s.paddingX}px`,
+                top: `${s.paddingTop}px`,
+                bottom: `${s.paddingBottom}px`,
+                backgroundImage: s.paddingX > 0 ? paddingHatch : undefined,
+                opacity: hl === "padding" || hl === "padding-x" ? 1 : 0.45,
+              }}
+            >
+              {s.paddingX >= 20 && (
+                <span className="font-mono-num rounded bg-[#059669] px-1 py-0.5 text-[9px] font-semibold text-white shadow">
+                  {s.paddingX}
+                </span>
+              )}
+            </div>
+            <div
+              className="absolute right-0 z-30 flex items-center justify-center border-l border-dashed border-[#10B981]"
+              style={{
+                width: `${s.paddingX}px`,
+                top: `${s.paddingTop}px`,
+                bottom: `${s.paddingBottom}px`,
+                backgroundImage: s.paddingX > 0 ? paddingHatch : undefined,
+                opacity: hl === "padding" || hl === "padding-x" ? 1 : 0.45,
+              }}
+            >
+              {s.paddingX >= 20 && (
+                <span className="font-mono-num rounded bg-[#059669] px-1 py-0.5 text-[9px] font-semibold text-white shadow">
+                  {s.paddingX}
+                </span>
+              )}
+            </div>
+            {/* Content Box рамка */}
+            <div
+              className="absolute z-20 border border-dashed border-[#3B82F6]/80"
+              style={{
+                top: `${s.paddingTop}px`,
+                bottom: `${s.paddingBottom}px`,
+                left: `${s.paddingX}px`,
+                right: `${s.paddingX}px`,
+              }}
+            />
+          </div>
+        )}
+
+        {/* Линейка ширины блока */}
+        {showWidthOverlay && (
+          <div
+            data-testid="devtools-overlay"
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-1/2 z-30 flex -translate-y-1/2 items-center"
+          >
+            <span className="h-4 w-[2px] bg-[#2563EB]" />
+            <span className="h-[1.5px] flex-1 bg-[#2563EB]" />
+            <span className="font-mono-num mx-2 rounded bg-[#2563EB] px-2 py-0.5 text-[10px] font-semibold text-white shadow">
+              width: {s.blockWidthPct}%
+            </span>
+            <span className="h-[1.5px] flex-1 bg-[#2563EB]" />
+            <span className="h-4 w-[2px] bg-[#2563EB]" />
+          </div>
+        )}
+
+        {/* Линейка минимальной высоты */}
+        {showMinHeightOverlay && (
+          <div
+            data-testid="devtools-overlay"
+            aria-hidden
+            className="pointer-events-none absolute bottom-0 right-4 top-0 z-30 flex flex-col items-center"
+          >
+            <span className="h-[2px] w-4 bg-[#2563EB]" />
+            <span className="w-[1.5px] flex-1 bg-[#2563EB]" />
+            <span className="font-mono-num my-1 rounded bg-[#2563EB] px-1.5 py-0.5 text-[10px] font-semibold text-white shadow whitespace-nowrap">
+              min-height: {s.minHeight}px
+            </span>
+            <span className="w-[1.5px] flex-1 bg-[#2563EB]" />
+            <span className="h-[2px] w-4 bg-[#2563EB]" />
+          </div>
         )}
 
         <div
-          className="mx-auto w-full"
-          style={{ maxWidth: `${s.containerMaxWidth}px` }}
+          className="relative mx-auto w-full"
+          style={{
+            maxWidth: `${s.containerMaxWidth}px`,
+            ...(showContainerOverlay
+              ? {
+                  outline: "1.5px dashed #3B82F6",
+                  outlineOffset: "2px",
+                }
+              : {}),
+          }}
         >
+          {showContainerOverlay && (
+            <div
+              data-testid="devtools-overlay"
+              aria-hidden
+              className="pointer-events-none absolute -top-5 left-1/2 z-30 -translate-x-1/2"
+            >
+              <span className="font-mono-num whitespace-nowrap rounded bg-[#2563EB] px-2 py-0.5 text-[10px] font-semibold text-white shadow">
+                container: {s.containerMaxWidth}px
+              </span>
+            </div>
+          )}
+
+          {showGapOverlay && (
+            <div
+              data-testid="devtools-overlay"
+              aria-hidden
+              className="pointer-events-none absolute -top-5 right-0 z-30"
+            >
+              <span className="font-mono-num whitespace-nowrap rounded bg-[#9333EA] px-2 py-0.5 text-[10px] font-semibold text-white shadow">
+                gap: {s.gap}px
+              </span>
+            </div>
+          )}
           {block.type === "hero" && (
             <div
               className={`grid items-center ${
@@ -204,7 +398,7 @@ export function BlockRenderer({
                   ? "grid-cols-1"
                   : "grid-cols-12"
               }`}
-              style={{ gap: `${s.gap}px` }}
+              style={{ gap: `${s.gap}px`, ...gapGridStyle }}
             >
               <div
                 className={`flex flex-col gap-4 ${alignItemsClass} ${
@@ -308,6 +502,7 @@ export function BlockRenderer({
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
+                  ...gapGridStyle,
                 }}
               >
                 {(block.content.items ?? []).map((item) => (
@@ -402,6 +597,7 @@ export function BlockRenderer({
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
+                  ...gapGridStyle,
                 }}
               >
                 {items
@@ -507,6 +703,7 @@ export function BlockRenderer({
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
+                  ...gapGridStyle,
                 }}
               >
                 {(block.content.stats ?? []).map((st) => (
@@ -549,6 +746,7 @@ export function BlockRenderer({
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
+                  ...gapGridStyle,
                 }}
               >
                 {(block.content.tiers ?? []).map((tier) => (
@@ -614,6 +812,7 @@ export function BlockRenderer({
                 style={{
                   gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
+                  ...gapGridStyle,
                 }}
               >
                 {(block.content.testimonials ?? []).map((tm) => (
@@ -712,18 +911,6 @@ export function BlockRenderer({
           )}
         </div>
       </section>
-
-      {showMarginOverlay && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-center bg-[#D97706]/20 border-y border-dashed border-[#D97706]"
-          style={{ height: `${Math.max(s.marginBottom, 16)}px` }}
-        >
-          <span className="font-mono-num rounded bg-[#D97706] px-1.5 py-0.5 text-[10px] font-semibold text-white">
-            margin-bottom: {s.marginBottom}px
-          </span>
-        </div>
-      )}
     </div>
   );
 }
