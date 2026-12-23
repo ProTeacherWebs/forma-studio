@@ -8,12 +8,15 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:migrate": "node scripts/migrate-db.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.7",
     "jszip": "^3.10.1",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
+    "pg": "^8.23.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "sharp": "^0.34.2"
@@ -23,6 +26,7 @@
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.7",
     "@types/node": "^22.15.21",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.1.5",
     "@types/react-dom": "^19.1.5",
     "eslint": "^9.27.0",

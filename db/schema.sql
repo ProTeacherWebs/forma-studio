@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS pages (
 
 -- Импортированные кастомные блоки из Chrome-расширения
 CREATE TABLE IF NOT EXISTS custom_blocks (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   name TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('hero', 'features', 'pricing', 'testimonials', 'cta', 'footer', 'custom')),
   source_url TEXT NOT NULL DEFAULT '',
@@ -58,8 +58,11 @@ CREATE TABLE IF NOT EXISTS media_assets (
   width INT NOT NULL,
   height INT NOT NULL,
   url TEXT NOT NULL,
+  data BYTEA,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS data BYTEA;
 
 -- Категории Мини-CMS
 CREATE TABLE IF NOT EXISTS cms_categories (

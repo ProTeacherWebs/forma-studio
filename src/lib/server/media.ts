@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, stat, unlink } from "fs/promises";
 import os from "os";
 import path from "path";
 import sharp from "sharp";
+import { getPgPool, isPostgresEnabled } from "@/lib/server/pg";
 import type { MediaAsset } from "@/types/studio";
 
 export const UPLOADS_DIR = process.env.VERCEL
@@ -18,6 +19,21 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/avif",
   "image/gif",
 ]);
+
+interface MediaAssetRow {
+  filename: string;
+  original_name: string;
+  size_bytes: number;
+  width: number;
+  height: number;
+  url: string;
+  created_at: Date | string;
+}
+
+interface MediaFileRow {
+  data: Buffer | null;
+  mime_type: string;
+}
 
 export function isSafeFilename(filename: string): boolean {
   return /^[a-zA-Z0-9._-]+$/.test(filename) && !filename.includes("..");
@@ -53,17 +69,16 @@ export async function processAndSaveUpload(file: File): Promise<MediaAsset> {
     );
   }
 
-  await ensureUploadsDir();
-
   const arrayBuffer = await file.arrayBuffer();
   const inputBuffer = Buffer.from(arrayBuffer);
 
   const base = slugifyBaseName(file.name || "photo");
   const uniqueSuffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   const filename = `${base}-${uniqueSuffix}.webp`;
-  const targetPath = path.join(UPLOADS_DIR, filename);
+  const url = `/api/media/file/${encodeURIComponent(filename)}`;
+  const createdAt = new Date().toISOString();
 
-  const outputInfo = await sharp(inputBuffer)
+  const { data: webpBuffer, info: outputInfo } = await sharp(inputBuffer)
     .rotate()
     .resize({
       width: MAX_IMAGE_DIMENSION,
@@ -72,20 +87,66 @@ export async function processAndSaveUpload(file: File): Promise<MediaAsset> {
       withoutEnlargement: true,
     })
     .webp({ quality: 82 })
-    .toFile(targetPath);
+    .toBuffer({ resolveWithObject: true });
+
+  if (isPostgresEnabled()) {
+    const pool = getPgPool();
+    await pool.query(
+      `INSERT INTO media_assets (
+         filename, original_name, mime_type, size_bytes, width, height, url, data, created_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::timestamptz)`,
+      [
+        filename,
+        file.name || filename,
+        "image/webp",
+        outputInfo.size,
+        outputInfo.width,
+        outputInfo.height,
+        url,
+        webpBuffer,
+        createdAt,
+      ]
+    );
+  } else {
+    await ensureUploadsDir();
+    const targetPath = path.join(UPLOADS_DIR, filename);
+    const { writeFile } = await import("fs/promises");
+    await writeFile(targetPath, webpBuffer);
+  }
 
   return {
     filename,
     originalName: file.name || filename,
-    url: `/api/media/file/${encodeURIComponent(filename)}`,
+    url,
     size: outputInfo.size,
     width: outputInfo.width,
     height: outputInfo.height,
-    createdAt: new Date().toISOString(),
+    createdAt,
   };
 }
 
 export async function listMediaAssets(): Promise<MediaAsset[]> {
+  if (isPostgresEnabled()) {
+    const pool = getPgPool();
+    const res = await pool.query<MediaAssetRow>(
+      `SELECT filename, original_name, size_bytes, width, height, url, created_at
+       FROM media_assets
+       ORDER BY created_at DESC`
+    );
+    return res.rows.map((row) => ({
+      filename: row.filename,
+      originalName: row.original_name,
+      url: row.url,
+      size: row.size_bytes,
+      width: row.width,
+      height: row.height,
+      createdAt:
+        row.created_at instanceof Date
+          ? row.created_at.toISOString()
+          : String(row.created_at),
+    }));
+  }
+
   await ensureUploadsDir();
   const entries = await readdir(UPLOADS_DIR);
   const files = entries.filter(
@@ -122,6 +183,15 @@ export async function deleteMediaAsset(filename: string): Promise<boolean> {
   if (!isSafeFilename(filename)) {
     return false;
   }
+
+  if (isPostgresEnabled()) {
+    const pool = getPgPool();
+    const res = await pool.query(`DELETE FROM media_assets WHERE filename = $1`, [
+      filename,
+    ]);
+    return (res.rowCount ?? 0) > 0;
+  }
+
   const fullPath = path.join(UPLOADS_DIR, filename);
   try {
     await unlink(fullPath);
@@ -137,6 +207,21 @@ export async function readMediaFile(
   if (!isSafeFilename(filename)) {
     return null;
   }
+
+  if (isPostgresEnabled()) {
+    const pool = getPgPool();
+    const res = await pool.query<MediaFileRow>(
+      `SELECT data, mime_type FROM media_assets WHERE filename = $1`,
+      [filename]
+    );
+    const row = res.rows[0];
+    if (!row || !row.data) return null;
+    return {
+      buffer: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data),
+      contentType: row.mime_type || "image/webp",
+    };
+  }
+
   const fullPath = path.join(UPLOADS_DIR, filename);
   try {
     const buffer = await readFile(fullPath);

@@ -1,7 +1,25 @@
+import { existsSync, readFileSync } from "fs";
 import { readFile } from "fs/promises";
+import path from "path";
 import JSZip from "jszip";
 import sharp from "sharp";
 import { expect, test } from "@playwright/test";
+
+function readCmsImportToken(): string {
+  if (process.env.CMS_IMPORT_TOKEN?.trim()) {
+    return process.env.CMS_IMPORT_TOKEN.trim();
+  }
+  const envPath = path.join(process.cwd(), ".env");
+  if (!existsSync(envPath)) return "";
+  const content = readFileSync(envPath, "utf8");
+  for (const line of content.split(/\r?\n/)) {
+    const match = line.match(/^\s*CMS_IMPORT_TOKEN\s*=\s*(.+)\s*$/);
+    if (match) {
+      return match[1].trim().replace(/^["']|["']$/g, "");
+    }
+  }
+  return "";
+}
 
 test("Forma Studio full E2E workflow", async ({ page, request }) => {
   let importedBlockId: string | null = null;
@@ -208,7 +226,21 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
     expect(optionsRes.status()).toBe(204);
     expect(optionsRes.headers()["access-control-allow-origin"]).toBe("*");
 
+    const cmsToken = readCmsImportToken();
+    const authHeaders = cmsToken ? { "x-cms-token": cmsToken } : undefined;
+
+    if (cmsToken) {
+      const unauthRes = await request.post("/api/blocks/import", {
+        data: {
+          name: "Unauthorized Check",
+          html: "<section><p>blocked</p></section>",
+        },
+      });
+      expect(unauthRes.status()).toBe(401);
+    }
+
     const importRes = await request.post("/api/blocks/import", {
+      headers: authHeaders,
       data: {
         name: "Promo Banner Chrome",
         category: "cta",
