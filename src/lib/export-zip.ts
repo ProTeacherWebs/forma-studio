@@ -75,6 +75,9 @@ function collectProjectAssets(project: SiteProject): {
     for (const blk of page.blocks) {
       if (blk.hidden) continue;
       register(blk.content.imageUrl);
+      for (const sld of blk.content.slides ?? []) {
+        register(sld.imageUrl);
+      }
       register(blk.design.bgImage);
       register(blk.design.responsive?.tablet?.bgImage);
       register(blk.design.responsive?.mobile?.bgImage);
@@ -150,7 +153,7 @@ function injectChromeI18nAttrs(
 
 function locSpan(
   loc: LocalizedText | undefined,
-  Tag: "div" | "h1" | "h2" | "h3" | "p" | "span",
+  Tag: "div" | "h1" | "h2" | "h3" | "p" | "span" | "strong",
   className = ""
 ): string {
   if (!loc) return "";
@@ -553,6 +556,139 @@ function renderBlockHtml(
       <div class="openui-dia-mesh" aria-hidden="true"></div>`;
     }
 
+    if (block.type === "command-palette") {
+      const rows = (block.content.commands ?? [])
+        .map(
+          (c) => `<button type="button" class="ntui-cmd-item" data-ntui-cmd-item>
+            <span data-i18n-ru="${escapeHtml(c.label.ru)}" data-i18n-uz="${escapeHtml(c.label.uz || c.label.ru)}">${escapeHtml(c.label.ru)}</span>
+            <kbd class="ntui-kbd">${escapeHtml(c.shortcut)}</kbd>
+          </button>`
+        )
+        .join("");
+      return `<div class="section-head ${alignCls}">
+        ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+        ${locSpan(block.content.title, "h2", "block-heading")}
+        ${locSpan(block.content.subtitle, "p", "block-subtitle")}
+      </div>
+      <div class="ntui-cmd-card" data-ntui-cmd>
+        <div class="ntui-cmd-top">
+          <input type="text" class="ntui-cmd-input" data-ntui-cmd-input placeholder="${escapeHtml(block.content.commandPlaceholder?.ru || "Поиск...")}" />
+          <kbd class="ntui-kbd">⌘K</kbd>
+        </div>
+        <div class="ntui-cmd-list">${rows}</div>
+      </div>`;
+    }
+
+    if (block.type === "carousel") {
+      const slides = block.content.slides ?? [];
+      const slidesHtml = slides
+        .map((sld, i) => {
+          const img = sld.imageUrl ? rewriteUrl(sld.imageUrl) : "";
+          return `<div class="ntui-slide${i === 0 ? " is-active" : ""}" data-ntui-slide="${i}" role="group" aria-roledescription="slide">
+            ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(sld.title.ru)}" class="ntui-slide-img" />` : ""}
+            <div class="ntui-slide-body">
+              ${locSpan(sld.tag, "span", "card-tag")}
+              ${locSpan(sld.title, "h3", "card-title")}
+              ${locSpan(sld.description, "p", "card-text")}
+            </div>
+          </div>`;
+        })
+        .join("");
+      const dots = slides
+        .map(
+          (_sld, i) =>
+            `<button type="button" class="ntui-dot${i === 0 ? " is-active" : ""}" data-ntui-dot="${i}" aria-label="Slide ${i + 1}"></button>`
+        )
+        .join("");
+      return `<div class="ntui-carousel" data-ntui-carousel>
+        <div class="feed-head">
+          <div class="section-head ${alignCls}">
+            ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+            ${locSpan(block.content.title, "h2", "block-heading")}
+          </div>
+          <div class="ntui-carousel-nav">
+            <button type="button" class="filter-btn" data-ntui-prev>←</button>
+            <button type="button" class="filter-btn" data-ntui-next>→</button>
+          </div>
+        </div>
+        <div class="card ntui-slide-stage">${slidesHtml}</div>
+        <div class="ntui-dots">${dots}</div>
+      </div>`;
+    }
+
+    if (block.type === "dock") {
+      const items = block.content.dockItems ?? [];
+      const btns = items
+        .map(
+          (dk) => `<button type="button" class="ntui-dock-btn" data-ntui-dock-btn="${escapeHtml(dk.id)}" title="${escapeHtml(dk.label.ru)}">
+            <span>${escapeHtml(dk.icon)}</span>
+            ${dk.badgeCount ? `<span class="ntui-dock-badge">${dk.badgeCount}</span>` : ""}
+          </button>`
+        )
+        .join("");
+      const popovers = items
+        .map(
+          (dk) => `<div class="ntui-popover" data-ntui-popover="${escapeHtml(dk.id)}">
+            ${locSpan(dk.popoverTitle, "strong", "")}
+            ${locSpan(dk.popoverBody, "p", "card-text")}
+          </div>`
+        )
+        .join("");
+      return `<div class="section-head ${alignCls}">
+        ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+        ${locSpan(block.content.title, "h2", "block-heading")}
+        ${locSpan(block.content.subtitle, "p", "block-subtitle")}
+      </div>
+      <div class="ntui-dock-wrap" data-ntui-dock>
+        <div class="ntui-popover-stage">${popovers}</div>
+        <div class="ntui-dock-bar">${btns}</div>
+      </div>`;
+    }
+
+    if (block.type === "breadcrumb") {
+      const crumbs = block.content.breadcrumbs ?? [];
+      let ellipsisInserted = false;
+      const itemsHtml = crumbs
+        .map((c, i) => {
+          const isMid = crumbs.length > 3 && i > 0 && i < crumbs.length - 1;
+          let ellipsisHtml = "";
+          if (isMid && !ellipsisInserted) {
+            ellipsisInserted = true;
+            ellipsisHtml = `<span class="ntui-bc-ellipsis-wrap"><span class="ntui-bc-sep">/</span><button type="button" class="ntui-bc-ellipsis" data-ntui-bc-expand>...</button></span>`;
+          }
+          const sep = i > 0 ? `<span class="ntui-bc-sep">/</span>` : "";
+          const cls = isMid ? "ntui-bc-mid" : "";
+          const isLast = i === crumbs.length - 1;
+          const inner = isLast
+            ? `<span aria-current="page" class="ntui-bc-current" data-i18n-ru="${escapeHtml(c.label.ru)}" data-i18n-uz="${escapeHtml(c.label.uz || c.label.ru)}">${escapeHtml(c.label.ru)}</span>`
+            : `<a href="${escapeHtml(c.href || "#")}" class="ntui-bc-link" data-i18n-ru="${escapeHtml(c.label.ru)}" data-i18n-uz="${escapeHtml(c.label.uz || c.label.ru)}">${escapeHtml(c.label.ru)}</a>`;
+          return `${ellipsisHtml}<span class="ntui-bc-item ${cls}">${sep}${inner}</span>`;
+        })
+        .join("");
+      return `<div class="ntui-bc-row">
+        <nav aria-label="Breadcrumb" class="ntui-bc-nav" data-ntui-bc>${itemsHtml}</nav>
+        ${block.content.primaryCta ? `<a href="${escapeHtml(block.content.primaryCtaHref || "#")}" class="btn btn-secondary" data-i18n-ru="${escapeHtml(block.content.primaryCta.ru)}" data-i18n-uz="${escapeHtml(block.content.primaryCta.uz || block.content.primaryCta.ru)}">${escapeHtml(block.content.primaryCta.ru)}</a>` : ""}
+      </div>`;
+    }
+
+    if (block.type === "liquid-glass") {
+      const pills = (block.content.glassPills ?? [])
+        .map(
+          (p) =>
+            `<span class="ntui-glass-pill" data-i18n-ru="${escapeHtml(p.ru)}" data-i18n-uz="${escapeHtml(p.uz || p.ru)}">${escapeHtml(p.ru)}</span>`
+        )
+        .join("");
+      return `<div class="ntui-glass-stage">
+        <div class="ntui-liquid-glass ${alignCls}">
+          ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+          ${locSpan(block.content.title, "h2", "block-heading")}
+          ${locSpan(block.content.subtitle, "p", "block-subtitle")}
+          ${pills ? `<div class="ntui-glass-pills">${pills}</div>` : ""}
+          ${block.content.primaryCta ? `<a href="${escapeHtml(block.content.primaryCtaHref || "#")}" class="btn ntui-glass-cta" data-i18n-ru="${escapeHtml(block.content.primaryCta.ru)}" data-i18n-uz="${escapeHtml(block.content.primaryCta.uz || block.content.primaryCta.ru)}">${escapeHtml(block.content.primaryCta.ru)}</a>` : ""}
+        </div>
+      </div>`;
+    }
+
     // Chrome-блок
     const ruMap: Record<string, string> = {};
     const uzMap: Record<string, string> = {};
@@ -733,6 +869,57 @@ img { max-width: 100%; display: block; }
 .openui-faq-body { display: none; padding: 0 20px 16px; color: var(--block-muted, var(--site-muted)); font-size: 14px; }
 .openui-faq-item.is-open .openui-faq-body { display: block; }
 .openui-dia-mesh { margin-top: 24px; height: 18px; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #06B6D4, #10B981, #F59E0B, #EA580C, #EC4899, #2563EB); }
+
+/* namethatui.com exported blocks */
+.ntui-cmd-card { max-width: 580px; margin: 0 auto; border: 1px solid var(--block-border, var(--site-border)); border-radius: var(--block-card-radius, 14px); background: var(--block-surface, var(--site-surface)); overflow: hidden; text-align: left; }
+.ntui-cmd-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--block-border, var(--site-border)); }
+.ntui-cmd-input { flex: 1; border: 0; background: transparent; color: inherit; font-size: 14px; outline: none; }
+.ntui-kbd { font-family: ui-monospace, monospace; font-size: 10px; border: 1px solid var(--block-border, var(--site-border)); border-radius: 4px; padding: 2px 6px; color: var(--block-muted, var(--site-muted)); }
+.ntui-cmd-list { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.ntui-cmd-item { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: transparent; color: inherit; padding: 10px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; text-align: left; }
+.ntui-cmd-item:hover { background: rgba(148,163,184,0.14); }
+.ntui-cmd-item.is-hidden { display: none; }
+
+.ntui-carousel-nav { display: flex; gap: 8px; }
+.ntui-slide-stage { padding: 0; overflow: hidden; }
+.ntui-slide { display: none; grid-template-columns: 1fr 1fr; }
+.ntui-slide.is-active { display: grid; }
+.ntui-slide-img { width: 100%; height: 100%; min-height: 240px; object-fit: cover; }
+.ntui-slide-body { padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: left; }
+.ntui-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+.ntui-dot { width: 8px; height: 8px; border: 0; border-radius: 999px; background: var(--block-border, var(--site-border)); padding: 0; cursor: pointer; transition: width 0.2s ease; }
+.ntui-dot.is-active { width: 28px; background: var(--block-accent, var(--site-accent)); }
+
+.ntui-dock-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ntui-popover-stage { min-height: 76px; width: 100%; max-width: 360px; }
+.ntui-popover { display: none; border: 1px solid var(--block-accent, var(--site-accent)); background: var(--block-surface, var(--site-surface)); border-radius: var(--block-card-radius, 14px); padding: 14px 18px; text-align: left; }
+.ntui-popover.is-open { display: block; }
+.ntui-dock-bar { display: inline-flex; flex-wrap: wrap; gap: 12px; padding: 12px 18px; border: 1px solid var(--block-border, var(--site-border)); background: var(--block-surface, var(--site-surface)); border-radius: 18px; }
+.ntui-dock-btn { position: relative; width: 48px; height: 48px; border: 1px solid var(--block-border, var(--site-border)); background: transparent; color: inherit; border-radius: var(--block-btn-radius, 14px); font-size: 18px; cursor: pointer; transition: transform 0.2s ease; }
+.ntui-dock-btn:hover { transform: translateY(-4px) scale(1.12); }
+.ntui-dock-btn.is-active { background: var(--block-accent, var(--site-accent)); color: var(--site-accent-text); border-color: var(--block-accent, var(--site-accent)); }
+.ntui-dock-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #EF4444; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+.ntui-bc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.ntui-bc-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
+.ntui-bc-item { display: inline-flex; align-items: center; gap: 6px; }
+.ntui-bc-ellipsis-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.ntui-bc-nav:not(.is-expanded) .ntui-bc-mid { display: none; }
+.ntui-bc-nav.is-expanded .ntui-bc-ellipsis-wrap { display: none; }
+.ntui-bc-sep { opacity: 0.4; }
+.ntui-bc-link { color: var(--block-muted, var(--site-muted)); }
+.ntui-bc-current { font-weight: 700; }
+.ntui-bc-ellipsis { border: 1px solid var(--block-border, var(--site-border)); background: var(--block-surface, var(--site-surface)); color: inherit; border-radius: 4px; padding: 1px 6px; font-size: 12px; cursor: pointer; }
+
+.ntui-glass-stage { padding: 48px 24px; border-radius: var(--block-card-radius, 20px); background: radial-gradient(circle at 18% 22%, var(--block-accent, var(--site-accent)) 0%, transparent 52%), radial-gradient(circle at 84% 78%, #0D9488 0%, transparent 54%), radial-gradient(circle at 72% 18%, #6366F1 0%, transparent 48%), #0F172A; }
+.ntui-liquid-glass { max-width: 680px; margin: 0 auto; padding: 36px; display: flex; flex-direction: column; gap: 14px; border-radius: var(--block-card-radius, 22px); color: #fff; background: linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.08) 100%); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid rgba(255,255,255,0.34); box-shadow: inset 0 1px 0 rgba(255,255,255,0.52), 0 24px 60px rgba(0,0,0,0.28); }
+.ntui-liquid-glass .eyebrow, .ntui-liquid-glass .block-subtitle { color: rgba(255,255,255,0.82); }
+.ntui-glass-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.ntui-glass-pill { border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); border-radius: 999px; padding: 4px 12px; font-size: 11px; font-family: ui-monospace, monospace; }
+.ntui-glass-cta { background: rgba(255,255,255,0.92); color: #0F172A; }
+@media (max-width: 768px) {
+  .ntui-slide { grid-template-columns: 1fr; }
+}
 
 /* Бренд-адаптация импортированных Chrome-блоков */
 .chrome-adapted { background-color: var(--adapt-bg) !important; color: var(--adapt-text) !important; font-family: var(--adapt-body-font) !important; }
@@ -933,6 +1120,81 @@ function buildAppJs(): string {
         });
       }
     })(stepWraps[sw]);
+  }
+
+  // namethatui.com интерактивные компоненты
+  var cmdCards = document.querySelectorAll("[data-ntui-cmd]");
+  for (var cc = 0; cc < cmdCards.length; cc++) {
+    (function (card) {
+      var input = card.querySelector("[data-ntui-cmd-input]");
+      var items = card.querySelectorAll("[data-ntui-cmd-item]");
+      if (!input) return;
+      input.addEventListener("input", function () {
+        var q = (input.value || "").toLowerCase().trim();
+        for (var i = 0; i < items.length; i++) {
+          var txt = (items[i].textContent || "").toLowerCase();
+          if (!q || txt.indexOf(q) >= 0) items[i].classList.remove("is-hidden");
+          else items[i].classList.add("is-hidden");
+        }
+      });
+    })(cmdCards[cc]);
+  }
+
+  var carousels = document.querySelectorAll("[data-ntui-carousel]");
+  for (var cr = 0; cr < carousels.length; cr++) {
+    (function (wrap) {
+      var slides = wrap.querySelectorAll("[data-ntui-slide]");
+      var dots = wrap.querySelectorAll("[data-ntui-dot]");
+      var prev = wrap.querySelector("[data-ntui-prev]");
+      var next = wrap.querySelector("[data-ntui-next]");
+      if (!slides.length) return;
+      var idx = 0;
+      function show(n) {
+        idx = ((n % slides.length) + slides.length) % slides.length;
+        for (var i = 0; i < slides.length; i++) slides[i].classList.toggle("is-active", i === idx);
+        for (var j = 0; j < dots.length; j++) dots[j].classList.toggle("is-active", j === idx);
+      }
+      if (prev) prev.addEventListener("click", function () { show(idx - 1); });
+      if (next) next.addEventListener("click", function () { show(idx + 1); });
+      for (var d = 0; d < dots.length; d++) {
+        dots[d].addEventListener("click", function () {
+          show(Number(this.getAttribute("data-ntui-dot")) || 0);
+        });
+      }
+    })(carousels[cr]);
+  }
+
+  var docks = document.querySelectorAll("[data-ntui-dock]");
+  for (var dk = 0; dk < docks.length; dk++) {
+    (function (wrap) {
+      var btns = wrap.querySelectorAll("[data-ntui-dock-btn]");
+      var pops = wrap.querySelectorAll("[data-ntui-popover]");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener("click", function () {
+          var id = this.getAttribute("data-ntui-dock-btn");
+          var wasActive = this.classList.contains("is-active");
+          for (var a = 0; a < btns.length; a++) btns[a].classList.remove("is-active");
+          for (var b = 0; b < pops.length; b++) pops[b].classList.remove("is-open");
+          if (!wasActive) {
+            this.classList.add("is-active");
+            var target = wrap.querySelector('[data-ntui-popover="' + id + '"]');
+            if (target) target.classList.add("is-open");
+          }
+        });
+      }
+    })(docks[dk]);
+  }
+
+  var bcs = document.querySelectorAll("[data-ntui-bc]");
+  for (var bc = 0; bc < bcs.length; bc++) {
+    (function (nav) {
+      var btn = nav.querySelector("[data-ntui-bc-expand]");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          nav.classList.add("is-expanded");
+        });
+      }
+    })(bcs[bc]);
   }
 
   applyLang(getStoredLang());

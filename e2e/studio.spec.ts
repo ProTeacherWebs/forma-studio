@@ -61,6 +61,21 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
     await expect(blocksLocator).toHaveCount(beforeCount + 1);
 
     await page.getByTestId("left-tab-blocks").click();
+    await page.getByTestId("catalog-source-ntui").click();
+    await expect(page.getByTestId("catalog-add-command-palette")).toBeVisible();
+    await page.getByTestId("catalog-preview-command-palette").click();
+    await expect(page.getByTestId("block-preview-modal")).toBeVisible();
+    await page.getByTestId("btn-preview-add-block").click();
+    await expect(blocksLocator).toHaveCount(beforeCount + 2);
+
+    // Проверка живой фильтрации в добавленном Command Palette (namethatui.com)
+    const cmdInput = page.getByTestId("ntui-cmd-input");
+    await cmdInput.scrollIntoViewIfNeeded();
+    await cmdInput.fill("ZIP");
+    await expect(page.getByTestId("ntui-cmd-status")).toContainText("1");
+    await cmdInput.fill("");
+
+    await page.getByTestId("left-tab-blocks").click();
     await page.getByTestId("catalog-source-openui").click();
     await canvasScroll.evaluate((el) => {
       el.scrollTop = 0;
@@ -70,13 +85,13 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
       .dragTo(page.getByTestId("canvas-block-blk-shop-hero"), {
         targetPosition: { x: 100, y: 12 },
       });
-    await expect(blocksLocator).toHaveCount(beforeCount + 2);
+    await expect(blocksLocator).toHaveCount(beforeCount + 3);
 
     await page.getByTestId("btn-undo").click();
-    await expect(blocksLocator).toHaveCount(beforeCount + 1);
+    await expect(blocksLocator).toHaveCount(beforeCount + 2);
 
     await page.getByTestId("btn-redo").click();
-    await expect(blocksLocator).toHaveCount(beforeCount + 2);
+    await expect(blocksLocator).toHaveCount(beforeCount + 3);
 
     // Проверка предпросмотра всей страницы
     await page.getByTestId("btn-site-preview").click();

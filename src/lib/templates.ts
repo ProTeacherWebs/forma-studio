@@ -78,7 +78,7 @@ export type BlockCatalogGroup =
 export interface BlockCatalogItem {
   type: Exclude<BlockType, "chrome">;
   group: Exclude<BlockCatalogGroup, "all">;
-  source: "21st.dev" | "open-ui";
+  source: "21st.dev" | "open-ui" | "namethatui";
   openUiRef: string;
   name: { ru: string; uz: string };
   description: { ru: string; uz: string };
@@ -259,6 +259,61 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
     description: {
       ru: "Dia: типографический подвал с цветным mesh-градиентом",
       uz: "Dia: rangli mesh-gradiyentli tipografik podval",
+    },
+  },
+  {
+    type: "command-palette",
+    group: "content",
+    source: "namethatui",
+    openUiRef: "namethatui · Command Palette",
+    name: { ru: "Командная палитра (⌘K)", uz: "Buyruqlar palitrasi (⌘K)" },
+    description: {
+      ru: "Быстрый поиск действий по группам с горячими клавишами",
+      uz: "Guruhlar va klaviatura yorliqlari bilan tezkor qidiruv",
+    },
+  },
+  {
+    type: "carousel",
+    group: "content",
+    source: "namethatui",
+    openUiRef: "namethatui · Carousel & Dots",
+    name: { ru: "Карусель слайдов (Dots)", uz: "Slaydlar karuseli (Dots)" },
+    description: {
+      ru: "Управляемая карусель с фото, стрелками и точками-индикаторами",
+      uz: "Rasm, strelkalar va nuqtali boshqariladigan karusel",
+    },
+  },
+  {
+    type: "dock",
+    group: "navigation",
+    source: "namethatui",
+    openUiRef: "namethatui · Dock + Popover",
+    name: { ru: "Плавающий Dock + Popover", uz: "Suzuvchi Dock + Popover" },
+    description: {
+      ru: "Панель иконок в стиле macOS с бейджами и всплывающим Popover",
+      uz: "Nishoncha va Popover oynali macOS uslubidagi panel",
+    },
+  },
+  {
+    type: "breadcrumb",
+    group: "navigation",
+    source: "namethatui",
+    openUiRef: "namethatui · Breadcrumb",
+    name: { ru: "Хлебные крошки (...)", uz: "Yo'l ko'rsatkich (...)" },
+    description: {
+      ru: "Навигационная цепочка со сворачиванием средних шагов в «...»",
+      uz: "O'rta bosqichlarni «...» ga yig'uvchi navigatsiya zanjiri",
+    },
+  },
+  {
+    type: "liquid-glass",
+    group: "closing",
+    source: "namethatui",
+    openUiRef: "namethatui · Liquid Glass",
+    name: { ru: "Liquid Glass карточка", uz: "Liquid Glass karta" },
+    description: {
+      ru: "Адаптивная полупрозрачная стеклянная карточка с бликом",
+      uz: "Yaltiroq qirrali moslashuvchan shisha karta",
     },
   },
 ];
@@ -1938,6 +1993,272 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
           footerLinks: [{ label: { ru: "Главная", uz: "Bosh sahifa" }, href: "index.html" }],
         },
         design: createDefaultDesign({ sectionTheme: "dark", paddingTop: 36, paddingBottom: 24 }),
+      };
+    case "command-palette":
+      return {
+        id,
+        type: "command-palette",
+        label: { ru: "Командная палитра (⌘K)", uz: "Buyruqlar palitrasi (⌘K)" },
+        content: {
+          sourceBadge: "namethatui",
+          openUiRef: "namethatui · Command Palette",
+          eyebrow: { ru: "COMMAND PALETTE · ⌘K", uz: "COMMAND PALETTE · ⌘K" },
+          title: {
+            ru: "Мгновенная навигация по командам",
+            uz: "Buyruqlar bo'ylab tezkor navigatsiya",
+          },
+          subtitle: {
+            ru: "Начните вводить запрос, чтобы отфильтровать действия, страницы и горячие клавиши.",
+            uz: "Amallar, sahifalar va yorliqlarni filtrlash uchun so'rov kiriting.",
+          },
+          commandPlaceholder: {
+            ru: "Поиск команды или раздела...",
+            uz: "Buyruq yoki bo'limni qidirish...",
+          },
+          commands: [
+            {
+              id: "cmd-1",
+              group: { ru: "Навигация", uz: "Navigatsiya" },
+              label: { ru: "Открыть каталог товаров", uz: "Mahsulotlar katalogini ochish" },
+              shortcut: "G C",
+            },
+            {
+              id: "cmd-2",
+              group: { ru: "Навигация", uz: "Navigatsiya" },
+              label: { ru: "Перейти к новостям и статьям", uz: "Yangiliklar va maqolalarga o'tish" },
+              shortcut: "G N",
+            },
+            {
+              id: "cmd-3",
+              group: { ru: "Действия", uz: "Amallar" },
+              label: { ru: "Создать новую страницу", uz: "Yangi sahifa yaratish" },
+              shortcut: "⌘ N",
+            },
+            {
+              id: "cmd-4",
+              group: { ru: "Действия", uz: "Amallar" },
+              label: { ru: "Экспортировать сайт в ZIP", uz: "Saytni ZIP formatda eksport qilish" },
+              shortcut: "⌘ E",
+            },
+            {
+              id: "cmd-5",
+              group: { ru: "Язык", uz: "Til" },
+              label: { ru: "Переключить язык RU / UZ", uz: "RU / UZ tilini almashtirish" },
+              shortcut: "⌘ L",
+            },
+          ],
+        },
+        design: createDefaultDesign({
+          sectionTheme: "muted",
+          cardRadius: 14,
+          paddingTop: 56,
+          paddingBottom: 56,
+        }),
+      };
+    case "carousel":
+      return {
+        id,
+        type: "carousel",
+        label: { ru: "Карусель слайдов (Dots)", uz: "Slaydlar karuseli (Dots)" },
+        content: {
+          sourceBadge: "namethatui",
+          openUiRef: "namethatui · Carousel & Dots",
+          eyebrow: { ru: "CAROUSEL & PAGINATION DOTS", uz: "CAROUSEL & PAGINATION DOTS" },
+          title: {
+            ru: "Ключевые проекты и кейсы",
+            uz: "Asosiy loyihalar va keyslar",
+          },
+          slides: [
+            {
+              id: "sld-1",
+              tag: { ru: "01 · МЕДИА", uz: "01 · MEDIA" },
+              title: {
+                ru: "Городской портал «Тошкент Хроника»",
+                uz: "«Toshkent Xronika» shahar portali",
+              },
+              description: {
+                ru: "Модульная редакционная сетка, быстрый просмотр материалов и двуязычный архив RU/UZ.",
+                uz: "Modulli tahririyat tarmog'i, materiallarni tezkor ko'rish va RU/UZ arxivi.",
+              },
+              imageUrl: mediaUrl("news-tashkent-metro"),
+            },
+            {
+              id: "sld-2",
+              tag: { ru: "02 · E-COMMERCE", uz: "02 · E-COMMERCE" },
+              title: {
+                ru: "Витрина электроники Qadam Tech",
+                uz: "Qadam Tech elektronika vitrinasi",
+              },
+              description: {
+                ru: "Карточки товаров с ценами в UZS, фильтрация по категориям и сравнение характеристик.",
+                uz: "UZS narxli mahsulot kartalari, toifa filtrlari va xususiyatlarni taqqoslash.",
+              },
+              imageUrl: mediaUrl("shop-audio-studio"),
+            },
+            {
+              id: "sld-3",
+              tag: { ru: "03 · B2B ЛОГИСТИКА", uz: "03 · B2B LOGISTIKA" },
+              title: {
+                ru: "Корпоративная платформа Atlas Logistics",
+                uz: "Atlas Logistics korporativ platformasi",
+              },
+              description: {
+                ru: "Интерактивные маршруты, KPI-метрики и мгновенная выгрузка автономной версии.",
+                uz: "Interaktiv yo'nalishlar, KPI ko'rsatkichlari va avtonom versiya eksporti.",
+              },
+              imageUrl: mediaUrl("corporate-logistics-hub"),
+            },
+          ],
+        },
+        design: createDefaultDesign({
+          cardRadius: 16,
+          buttonRadius: 999,
+          gap: 24,
+          paddingTop: 56,
+          paddingBottom: 56,
+        }),
+      };
+    case "dock":
+      return {
+        id,
+        type: "dock",
+        label: { ru: "Плавающий Dock + Popover", uz: "Suzuvchi Dock + Popover" },
+        content: {
+          sourceBadge: "namethatui",
+          openUiRef: "namethatui · Dock + Popover",
+          eyebrow: { ru: "DOCK & POPOVER", uz: "DOCK & POPOVER" },
+          title: {
+            ru: "Панель быстрого доступа",
+            uz: "Tezkor kirish paneli",
+          },
+          subtitle: {
+            ru: "Нажмите на любую иконку в доке, чтобы открыть контекстное окно Popover с деталями.",
+            uz: "Tafsilotlar bilan Popover oynasini ochish uchun dokdagi istalgan belgini bosing.",
+          },
+          dockItems: [
+            {
+              id: "dk-mail",
+              icon: "✉",
+              label: { ru: "Входящие", uz: "Kiruvchi" },
+              popoverTitle: { ru: "Новые заявки", uz: "Yangi arizalar" },
+              popoverBody: {
+                ru: "3 запроса от корпоративных клиентов ждут ответа менеджера.",
+                uz: "3 ta korporativ mijoz so'rovi menejer javobini kutmoqda.",
+              },
+              badgeCount: 3,
+            },
+            {
+              id: "dk-layers",
+              icon: "❖",
+              label: { ru: "Блоки", uz: "Bloklar" },
+              popoverTitle: { ru: "Библиотека секций", uz: "Bo'limlar kutubxonasi" },
+              popoverBody: {
+                ru: "Объединяйте 21st.dev, open-ui и namethatui на одном холсте.",
+                uz: "21st.dev, open-ui va namethatui bloklarini bitta holstda birlashtiring.",
+              },
+            },
+            {
+              id: "dk-globe",
+              icon: "◎",
+              label: { ru: "RU / UZ", uz: "RU / UZ" },
+              popoverTitle: { ru: "Локализация", uz: "Lokalizatsiya" },
+              popoverBody: {
+                ru: "Мгновенный перевод блоков и записей с индикаторами полноты.",
+                uz: "To'liqlik ko'rsatkichlari bilan bloklarni bir zumda tarjima qilish.",
+              },
+            },
+            {
+              id: "dk-chart",
+              icon: "▲",
+              label: { ru: "Аналитика", uz: "Tahlil" },
+              popoverTitle: { ru: "Конверсия за неделю", uz: "Haftalik konversiya" },
+              popoverBody: {
+                ru: "Рост заявок с мобильных устройств на +28% после адаптива.",
+                uz: "Moslashuvdan keyin mobil qurilmalardan arizalar +28% ga oshdi.",
+              },
+              badgeCount: 1,
+            },
+            {
+              id: "dk-zip",
+              icon: "↓",
+              label: { ru: "Экспорт", uz: "Eksport" },
+              popoverTitle: { ru: "Автономный ZIP", uz: "Avtonom ZIP" },
+              popoverBody: {
+                ru: "HTML, CSS, JS и сжатые .webp-изображения без привязки к бэкенду.",
+                uz: "Bekkendsiz HTML, CSS, JS va siqilgan .webp rasmlar.",
+              },
+            },
+          ],
+        },
+        design: createDefaultDesign({
+          sectionTheme: "muted",
+          alignX: "center",
+          cardRadius: 18,
+          buttonRadius: 14,
+          paddingTop: 64,
+          paddingBottom: 64,
+        }),
+      };
+    case "breadcrumb":
+      return {
+        id,
+        type: "breadcrumb",
+        label: { ru: "Хлебные крошки (...)", uz: "Yo'l ko'rsatkich (...)" },
+        content: {
+          sourceBadge: "namethatui",
+          openUiRef: "namethatui · Breadcrumb",
+          primaryCta: { ru: "Назад в каталог", uz: "Katalogga qaytish" },
+          primaryCtaHref: "#feed",
+          breadcrumbs: [
+            { id: "bc-1", label: { ru: "Главная", uz: "Bosh sahifa" }, href: "index.html" },
+            { id: "bc-2", label: { ru: "Каталог", uz: "Katalog" }, href: "#feed" },
+            { id: "bc-3", label: { ru: "Электроника", uz: "Elektronika" }, href: "#feed" },
+            { id: "bc-4", label: { ru: "Аудиосистемы", uz: "Audio tizimlar" }, href: "#feed" },
+            { id: "bc-5", label: { ru: "Qadam Pro ANC", uz: "Qadam Pro ANC" } },
+          ],
+        },
+        design: createDefaultDesign({
+          paddingTop: 18,
+          paddingBottom: 18,
+          paddingX: 28,
+          borderWidth: 1,
+          borderColor: "#E2E8F0",
+          buttonRadius: 999,
+        }),
+      };
+    case "liquid-glass":
+      return {
+        id,
+        type: "liquid-glass",
+        label: { ru: "Liquid Glass карточка", uz: "Liquid Glass karta" },
+        content: {
+          sourceBadge: "namethatui",
+          openUiRef: "namethatui · Liquid Glass",
+          eyebrow: { ru: "LIQUID GLASS · NAME THAT VIBE", uz: "LIQUID GLASS · NAME THAT VIBE" },
+          title: {
+            ru: "Ощущение глубины и чистого света",
+            uz: "Chuqurlik va sof yorug'lik hissi",
+          },
+          subtitle: {
+            ru: "Полупрозрачный адаптивный материал с размытием фона, зеркальной кромкой и мягкой тенью — готов к экспорту в ZIP.",
+            uz: "Orqa fonni xiralashtiruvchi, yaltiroq qirrali va yumshoq soyali shisha material — ZIP eksportga tayyor.",
+          },
+          glassPills: [
+            { ru: "blur(22px)", uz: "blur(22px)" },
+            { ru: "saturate(180%)", uz: "saturate(180%)" },
+            { ru: "specular edge", uz: "specular edge" },
+          ],
+          primaryCta: { ru: "Попробовать в деле", uz: "Amalda sinab ko'rish" },
+          primaryCtaHref: "#cta",
+        },
+        design: createDefaultDesign({
+          alignX: "center",
+          cardRadius: 24,
+          buttonRadius: 999,
+          headingSize: 38,
+          paddingTop: 72,
+          paddingBottom: 72,
+        }),
       };
   }
 }

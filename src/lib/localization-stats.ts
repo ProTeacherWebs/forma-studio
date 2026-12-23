@@ -124,6 +124,29 @@ export function getBlockLocStatus(block: BlockInstance): LocStatus {
   if (block.content.waitlistPlaceholder) {
     checkPair(block.content.waitlistPlaceholder.ru, block.content.waitlistPlaceholder.uz);
   }
+  if (block.content.commandPlaceholder) {
+    checkPair(block.content.commandPlaceholder.ru, block.content.commandPlaceholder.uz);
+  }
+  for (const cmd of block.content.commands ?? []) {
+    checkPair(cmd.group.ru, cmd.group.uz);
+    checkPair(cmd.label.ru, cmd.label.uz);
+  }
+  for (const sld of block.content.slides ?? []) {
+    checkPair(sld.tag.ru, sld.tag.uz);
+    checkPair(sld.title.ru, sld.title.uz);
+    checkPair(sld.description.ru, sld.description.uz);
+  }
+  for (const dk of block.content.dockItems ?? []) {
+    checkPair(dk.label.ru, dk.label.uz);
+    checkPair(dk.popoverTitle.ru, dk.popoverTitle.uz);
+    checkPair(dk.popoverBody.ru, dk.popoverBody.uz);
+  }
+  for (const bc of block.content.breadcrumbs ?? []) {
+    checkPair(bc.label.ru, bc.label.uz);
+  }
+  for (const gp of block.content.glassPills ?? []) {
+    checkPair(gp.ru, gp.uz);
+  }
 
   return {
     ruOk: ruCount > 0,
@@ -241,6 +264,25 @@ export function getProjectLocalizationReport(
         track(stp.metric);
       }
       track(blk.content.waitlistPlaceholder);
+      track(blk.content.commandPlaceholder);
+      for (const cmd of blk.content.commands ?? []) {
+        track(cmd.group);
+        track(cmd.label);
+      }
+      for (const sld of blk.content.slides ?? []) {
+        track(sld.tag);
+        track(sld.title);
+        track(sld.description);
+      }
+      for (const dk of blk.content.dockItems ?? []) {
+        track(dk.label);
+        track(dk.popoverTitle);
+        track(dk.popoverBody);
+      }
+      for (const bc of blk.content.breadcrumbs ?? []) {
+        track(bc.label);
+      }
+      blk.content.glassPills?.forEach((gp) => track(gp));
     }
   }
 
@@ -359,6 +401,29 @@ export function extractBlockTranslatableMap(
   if (block.content.waitlistPlaceholder?.[sourceLang]?.trim()) {
     out.waitlistPlaceholder = block.content.waitlistPlaceholder[sourceLang];
   }
+  if (block.content.commandPlaceholder?.[sourceLang]?.trim()) {
+    out.commandPlaceholder = block.content.commandPlaceholder[sourceLang];
+  }
+  block.content.commands?.forEach((cmd, i) => {
+    if (cmd.group[sourceLang]?.trim()) out[`commands.${i}.group`] = cmd.group[sourceLang];
+    if (cmd.label[sourceLang]?.trim()) out[`commands.${i}.label`] = cmd.label[sourceLang];
+  });
+  block.content.slides?.forEach((sld, i) => {
+    if (sld.tag[sourceLang]?.trim()) out[`slides.${i}.tag`] = sld.tag[sourceLang];
+    if (sld.title[sourceLang]?.trim()) out[`slides.${i}.title`] = sld.title[sourceLang];
+    if (sld.description[sourceLang]?.trim()) out[`slides.${i}.description`] = sld.description[sourceLang];
+  });
+  block.content.dockItems?.forEach((dk, i) => {
+    if (dk.label[sourceLang]?.trim()) out[`dockItems.${i}.label`] = dk.label[sourceLang];
+    if (dk.popoverTitle[sourceLang]?.trim()) out[`dockItems.${i}.popoverTitle`] = dk.popoverTitle[sourceLang];
+    if (dk.popoverBody[sourceLang]?.trim()) out[`dockItems.${i}.popoverBody`] = dk.popoverBody[sourceLang];
+  });
+  block.content.breadcrumbs?.forEach((bc, i) => {
+    if (bc.label[sourceLang]?.trim()) out[`breadcrumbs.${i}.label`] = bc.label[sourceLang];
+  });
+  block.content.glassPills?.forEach((gp, i) => {
+    if (gp[sourceLang]?.trim()) out[`glassPills.${i}`] = gp[sourceLang];
+  });
 
   return out;
 }
@@ -472,6 +537,29 @@ export function applyBlockTranslatedMap(
   if (clone.content.waitlistPlaceholder && map.waitlistPlaceholder?.trim()) {
     clone.content.waitlistPlaceholder[targetLang] = map.waitlistPlaceholder;
   }
+  if (clone.content.commandPlaceholder && map.commandPlaceholder?.trim()) {
+    clone.content.commandPlaceholder[targetLang] = map.commandPlaceholder;
+  }
+  clone.content.commands?.forEach((cmd, i) => {
+    if (map[`commands.${i}.group`]?.trim()) cmd.group[targetLang] = map[`commands.${i}.group`];
+    if (map[`commands.${i}.label`]?.trim()) cmd.label[targetLang] = map[`commands.${i}.label`];
+  });
+  clone.content.slides?.forEach((sld, i) => {
+    if (map[`slides.${i}.tag`]?.trim()) sld.tag[targetLang] = map[`slides.${i}.tag`];
+    if (map[`slides.${i}.title`]?.trim()) sld.title[targetLang] = map[`slides.${i}.title`];
+    if (map[`slides.${i}.description`]?.trim()) sld.description[targetLang] = map[`slides.${i}.description`];
+  });
+  clone.content.dockItems?.forEach((dk, i) => {
+    if (map[`dockItems.${i}.label`]?.trim()) dk.label[targetLang] = map[`dockItems.${i}.label`];
+    if (map[`dockItems.${i}.popoverTitle`]?.trim()) dk.popoverTitle[targetLang] = map[`dockItems.${i}.popoverTitle`];
+    if (map[`dockItems.${i}.popoverBody`]?.trim()) dk.popoverBody[targetLang] = map[`dockItems.${i}.popoverBody`];
+  });
+  clone.content.breadcrumbs?.forEach((bc, i) => {
+    if (map[`breadcrumbs.${i}.label`]?.trim()) bc.label[targetLang] = map[`breadcrumbs.${i}.label`];
+  });
+  clone.content.glassPills?.forEach((gp, i) => {
+    if (map[`glassPills.${i}`]?.trim()) gp[targetLang] = map[`glassPills.${i}`];
+  });
 
   return clone;
 }

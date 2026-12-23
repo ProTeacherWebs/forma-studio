@@ -148,7 +148,9 @@ export function StudioApp() {
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>("blk-news-hero");
   const [spacingHighlight, setSpacingHighlight] = useState<SpacingHighlight>(null);
   const [catalogGroup, setCatalogGroup] = useState<BlockCatalogGroup>("all");
-  const [catalogSource, setCatalogSource] = useState<"all" | "21st.dev" | "open-ui">("all");
+  const [catalogSource, setCatalogSource] = useState<
+    "all" | "21st.dev" | "open-ui" | "namethatui"
+  >("all");
   const [previewState, setPreviewState] = useState<
     | { mode: "block"; item: BlockCatalogItem; block: BlockInstance }
     | { mode: "page" }
@@ -1026,32 +1028,36 @@ export function StudioApp() {
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between px-0.5">
                       <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#C7D2FE]">
-                        21st.dev + open-ui · {BLOCK_CATALOG.length}
+                        21st · open-ui · namethatui · {BLOCK_CATALOG.length}
                       </span>
                       <span className="text-[10px] text-[#6B7280]">
                         {lang === "ru" ? "Превью" : "Ko'rish"}
                       </span>
                     </div>
 
-                    {/* Фильтр источника: Все / 21st.dev / Open UI */}
-                    <div className="grid grid-cols-3 gap-1 rounded-md border border-[#272B33] bg-[#0E0F11] p-0.5">
+                    {/* Фильтр источника: Все / 21st.dev / open-ui / namethatui */}
+                    <div className="grid grid-cols-4 gap-1 rounded-md border border-[#272B33] bg-[#0E0F11] p-0.5">
                       {(
                         [
-                          { id: "all", label: lang === "ru" ? "Все" : "Barchasi" },
-                          { id: "21st.dev", label: "21st.dev" },
-                          { id: "open-ui", label: "open-ui" },
+                          { id: "all", testId: "all", label: lang === "ru" ? "Все" : "Barchasi" },
+                          { id: "21st.dev", testId: "21st", label: "21st" },
+                          { id: "open-ui", testId: "openui", label: "open-ui" },
+                          { id: "namethatui", testId: "ntui", label: "ntui" },
                         ] as const
                       ).map((src) => (
                         <button
                           key={src.id}
                           type="button"
-                          data-testid={`catalog-source-${src.id === "21st.dev" ? "21st" : src.id === "open-ui" ? "openui" : "all"}`}
+                          title={src.id === "all" ? src.label : src.id}
+                          data-testid={`catalog-source-${src.testId}`}
                           onClick={() => setCatalogSource(src.id)}
                           className={`h-6 rounded text-[10px] font-semibold transition-colors ${
                             catalogSource === src.id
                               ? src.id === "21st.dev"
                                 ? "bg-[#6366F1] text-white"
-                                : "bg-[#2563EB] text-white"
+                                : src.id === "namethatui"
+                                  ? "bg-[#0D9488] text-white"
+                                  : "bg-[#2563EB] text-white"
                               : "text-[#9CA3AF] hover:text-white"
                           }`}
                         >
@@ -1119,7 +1125,9 @@ export function StudioApp() {
                                 className={`font-mono-num absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[9px] font-semibold shadow ${
                                   item.source === "21st.dev"
                                     ? "bg-[#4F46E5] text-white"
-                                    : "bg-[#0E0F11]/90 text-[#93C5FD]"
+                                    : item.source === "namethatui"
+                                      ? "bg-[#0D9488] text-white"
+                                      : "bg-[#0E0F11]/90 text-[#93C5FD]"
                                 }`}
                               >
                                 {item.source}

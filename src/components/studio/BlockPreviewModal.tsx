@@ -80,7 +80,9 @@ export function BlockPreviewModal({
               className={`font-mono-num shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold ${
                 catalogItem.source === "21st.dev"
                   ? "bg-[#6366F1]/25 text-[#C7D2FE]"
-                  : "bg-[#2563EB]/20 text-[#93C5FD]"
+                  : catalogItem.source === "namethatui"
+                    ? "bg-[#0D9488]/25 text-[#5EEAD4]"
+                    : "bg-[#2563EB]/20 text-[#93C5FD]"
               }`}
             >
               {catalogItem.openUiRef}

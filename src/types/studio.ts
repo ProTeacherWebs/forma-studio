@@ -26,6 +26,11 @@ export type BlockType =
   | "faq"
   | "cta"
   | "footer"
+  | "command-palette"
+  | "carousel"
+  | "dock"
+  | "breadcrumb"
+  | "liquid-glass"
   | "chrome";
 
 export type CustomBlockCategory =
@@ -179,13 +184,49 @@ export interface StepItem {
   metric: LocalizedText;
 }
 
+export interface CommandItem {
+  id: string;
+  group: LocalizedText;
+  label: LocalizedText;
+  shortcut: string;
+}
+
+export interface CarouselSlide {
+  id: string;
+  tag: LocalizedText;
+  title: LocalizedText;
+  description: LocalizedText;
+  imageUrl?: string;
+}
+
+export interface DockItem {
+  id: string;
+  icon: string;
+  label: LocalizedText;
+  popoverTitle: LocalizedText;
+  popoverBody: LocalizedText;
+  badgeCount?: number;
+}
+
+export interface BreadcrumbCrumb {
+  id: string;
+  label: LocalizedText;
+  href?: string;
+}
+
 export interface BlockContent {
-  sourceBadge?: "21st.dev" | "open-ui";
+  sourceBadge?: "21st.dev" | "open-ui" | "namethatui";
   openUiRef?: string;
   eyebrow?: LocalizedText;
   title?: LocalizedText;
   subtitle?: LocalizedText;
   waitlistPlaceholder?: LocalizedText;
+  commandPlaceholder?: LocalizedText;
+  commands?: CommandItem[];
+  slides?: CarouselSlide[];
+  dockItems?: DockItem[];
+  breadcrumbs?: BreadcrumbCrumb[];
+  glassPills?: LocalizedText[];
   heroPills?: LocalizedText[];
   navLinks?: Array<{ label: LocalizedText; href: string }>;
   primaryCta?: LocalizedText;

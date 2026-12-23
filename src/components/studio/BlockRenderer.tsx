@@ -82,6 +82,13 @@ export function BlockRenderer({
   );
   const [ctaOpen, setCtaOpen] = useState(false);
 
+  // namethatui.com интерактивное состояние
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [cmdSelectedText, setCmdSelectedText] = useState<string | null>(null);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [activeDockId, setActiveDockId] = useState<string | null>(null);
+  const [breadcrumbExpanded, setBreadcrumbExpanded] = useState(false);
+
   const s = resolveBlockStyle(block.design, breakpoint);
   const colors = resolveThemeColors(s, palette);
   const headingFont = resolveFontFamily(s.headingFont, palette);
@@ -1926,6 +1933,548 @@ export function BlockRenderer({
                 </div>
               </div>
               <div aria-hidden className="openui-dia-mesh" />
+            </div>
+          )}
+
+          {/* namethatui.com: COMMAND PALETTE (⌘K) */}
+          {block.type === "command-palette" && (() => {
+            const allCommands = block.content.commands ?? [];
+            const q = cmdQuery.trim().toLowerCase();
+            const filtered = q
+              ? allCommands.filter((c) => {
+                  const lbl = txt(c.label).toLowerCase();
+                  const grp = txt(c.group).toLowerCase();
+                  return lbl.includes(q) || grp.includes(q) || c.shortcut.toLowerCase().includes(q);
+                })
+              : allCommands;
+            const groups: Array<{ name: string; items: typeof filtered }> = [];
+            for (const cmd of filtered) {
+              const gName = txt(cmd.group);
+              const existing = groups.find((g) => g.name === gName);
+              if (existing) existing.items.push(cmd);
+              else groups.push({ name: gName, items: [cmd] });
+            }
+            return (
+              <div className="flex flex-col gap-6">
+                <div className={`flex flex-col gap-2 ${alignItemsClass}`}>
+                  {block.content.eyebrow &&
+                    renderEditable(
+                      "eyebrow",
+                      txt(block.content.eyebrow),
+                      "div",
+                      "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                      { color: colors.accent }
+                    )}
+                  {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                  {block.content.subtitle &&
+                    renderEditable("subtitle", txt(block.content.subtitle), "p", "m-0 max-w-2xl", {
+                      color: colors.muted,
+                    })}
+                </div>
+
+                <div
+                  role="dialog"
+                  aria-label={txt(block.content.title) || "Command Palette"}
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                    borderRadius: cardRadius,
+                  }}
+                  className="mx-auto w-full max-w-xl overflow-hidden border text-left shadow-xl"
+                >
+                  <div
+                    style={{ borderColor: colors.border }}
+                    className="flex items-center gap-3 border-b px-4 py-3"
+                  >
+                    <span className="font-mono-num text-sm opacity-60">⌕</span>
+                    <input
+                      type="text"
+                      data-testid="ntui-cmd-input"
+                      value={cmdQuery}
+                      onChange={(e) => {
+                        setCmdQuery(e.target.value);
+                        setCmdSelectedText(null);
+                      }}
+                      placeholder={
+                        txt(block.content.commandPlaceholder) ||
+                        (lang === "ru" ? "Поиск команды..." : "Buyruq qidirish...")
+                      }
+                      style={{ color: colors.text }}
+                      className="w-full bg-transparent text-sm outline-none placeholder:opacity-50"
+                    />
+                    <kbd
+                      style={{ borderColor: colors.border, color: colors.muted }}
+                      className="font-mono-num shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+                    >
+                      ⌘K
+                    </kbd>
+                  </div>
+
+                  <div className="max-h-72 overflow-y-auto p-2">
+                    {groups.length === 0 ? (
+                      <div
+                        className="px-3 py-6 text-center text-xs"
+                        style={{ color: colors.muted }}
+                      >
+                        {lang === "ru" ? "Команды не найдены" : "Buyruqlar topilmadi"}
+                      </div>
+                    ) : (
+                      groups.map((grp) => (
+                        <div key={grp.name} className="mb-2 last:mb-0">
+                          <div
+                            className="font-mono-num px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider"
+                            style={{ color: colors.muted }}
+                          >
+                            {grp.name}
+                          </div>
+                          {grp.items.map((cmd) => (
+                            <button
+                              key={cmd.id}
+                              type="button"
+                              data-testid={`ntui-cmd-item-${cmd.id}`}
+                              onClick={() => setCmdSelectedText(txt(cmd.label))}
+                              style={{
+                                borderRadius: `${Math.max(4, s.cardRadius - 6)}px`,
+                                color: colors.text,
+                              }}
+                              className="flex w-full items-center justify-between gap-3 px-2.5 py-2 text-left text-sm transition-colors hover:bg-black/5"
+                            >
+                              <span className="truncate font-medium">{txt(cmd.label)}</span>
+                              <kbd
+                                style={{ borderColor: colors.border, color: colors.muted }}
+                                className="font-mono-num shrink-0 rounded border px-1.5 py-0.5 text-[10px]"
+                              >
+                                {cmd.shortcut}
+                              </kbd>
+                            </button>
+                          ))}
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div
+                    style={{ borderColor: colors.border, color: colors.muted }}
+                    className="flex items-center justify-between gap-2 border-t px-4 py-2 text-[11px]"
+                  >
+                    <span className="truncate font-medium" data-testid="ntui-cmd-status">
+                      {cmdSelectedText
+                        ? `${lang === "ru" ? "Выбрано:" : "Tanlandi:"} ${cmdSelectedText}`
+                        : lang === "ru"
+                          ? `Найдено команд: ${filtered.length}`
+                          : `Topilgan buyruqlar: ${filtered.length}`}
+                    </span>
+                    <span className="font-mono-num shrink-0 opacity-75">Enter ↵</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* namethatui.com: CAROUSEL & PAGINATION DOTS */}
+          {block.type === "carousel" && (() => {
+            const slides = block.content.slides ?? [];
+            const count = slides.length;
+            const currentIdx = count > 0 ? ((slideIdx % count) + count) % count : 0;
+            const activeSlide = count > 0 ? slides[currentIdx] : null;
+            return (
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
+                    {block.content.eyebrow &&
+                      renderEditable(
+                        "eyebrow",
+                        txt(block.content.eyebrow),
+                        "div",
+                        "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                        { color: colors.accent }
+                      )}
+                    {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                  </div>
+
+                  {count > 1 && (
+                    <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                      <span
+                        className="font-mono-num mr-1 text-xs font-semibold"
+                        style={{ color: colors.muted }}
+                      >
+                        {String(currentIdx + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={lang === "ru" ? "Предыдущий слайд" : "Oldingi slayd"}
+                        onClick={() => setSlideIdx((i) => (i - 1 + count) % count)}
+                        style={{
+                          borderColor: colors.border,
+                          backgroundColor: colors.surface,
+                          color: colors.text,
+                          borderRadius: btnRadius,
+                        }}
+                        className="flex h-9 w-9 items-center justify-center border text-sm font-bold transition-opacity hover:opacity-80"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={lang === "ru" ? "Следующий слайд" : "Keyingi slayd"}
+                        onClick={() => setSlideIdx((i) => (i + 1) % count)}
+                        style={{
+                          borderColor: colors.border,
+                          backgroundColor: colors.surface,
+                          color: colors.text,
+                          borderRadius: btnRadius,
+                        }}
+                        className="flex h-9 w-9 items-center justify-center border text-sm font-bold transition-opacity hover:opacity-80"
+                      >
+                        →
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {activeSlide && (
+                  <div
+                    role="region"
+                    aria-roledescription="carousel"
+                    style={{
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: cardRadius,
+                    }}
+                    className="overflow-hidden border shadow-md"
+                  >
+                    <DevToolsGapGrid
+                      showGap={showGapOverlay}
+                      gapPx={s.gap}
+                      className={`grid items-stretch ${breakpoint === "mobile" ? "grid-cols-1" : "grid-cols-12"}`}
+                      style={{ gap: `${s.gap}px` }}
+                    >
+                      {activeSlide.imageUrl && (
+                        <div
+                          className={`${
+                            breakpoint === "mobile" ? "aspect-video" : "col-span-6 min-h-[260px]"
+                          } overflow-hidden bg-black/10`}
+                        >
+                          <img
+                            src={activeSlide.imageUrl}
+                            alt={txt(activeSlide.title)}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <div
+                        role="group"
+                        aria-roledescription="slide"
+                        aria-label={`${currentIdx + 1} / ${count}`}
+                        className={`${
+                          activeSlide.imageUrl && breakpoint !== "mobile" ? "col-span-6" : "col-span-12"
+                        } flex flex-col justify-center gap-3 p-7 text-left`}
+                      >
+                        <span
+                          className="font-mono-num w-fit rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider"
+                          style={{ backgroundColor: `${colors.accent}1A`, color: colors.accent }}
+                        >
+                          {txt(activeSlide.tag)}
+                        </span>
+                        <h3 className="m-0 text-2xl font-bold" style={{ fontFamily: headingFont }}>
+                          {txt(activeSlide.title)}
+                        </h3>
+                        <p className="m-0 text-sm leading-relaxed" style={{ color: colors.muted }}>
+                          {txt(activeSlide.description)}
+                        </p>
+                      </div>
+                    </DevToolsGapGrid>
+                  </div>
+                )}
+
+                {count > 1 && (
+                  <div
+                    role="tablist"
+                    aria-label={lang === "ru" ? "Слайды" : "Slaydlar"}
+                    className="flex items-center justify-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {slides.map((sld, i) => {
+                      const active = i === currentIdx;
+                      return (
+                        <button
+                          key={sld.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          aria-label={txt(sld.title)}
+                          onClick={() => setSlideIdx(i)}
+                          style={{
+                            width: active ? "28px" : "8px",
+                            backgroundColor: active ? colors.accent : colors.border,
+                          }}
+                          className="h-2 rounded-full transition-all duration-200"
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* namethatui.com: DOCK + POPOVER */}
+          {block.type === "dock" && (() => {
+            const dockItems = block.content.dockItems ?? [];
+            const activeItem = activeDockId
+              ? dockItems.find((d) => d.id === activeDockId) ?? null
+              : null;
+            return (
+              <div className="flex flex-col gap-6">
+                <div className={`flex flex-col gap-2 ${alignItemsClass}`}>
+                  {block.content.eyebrow &&
+                    renderEditable(
+                      "eyebrow",
+                      txt(block.content.eyebrow),
+                      "div",
+                      "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                      { color: colors.accent }
+                    )}
+                  {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                  {block.content.subtitle &&
+                    renderEditable("subtitle", txt(block.content.subtitle), "p", "m-0 max-w-xl", {
+                      color: colors.muted,
+                    })}
+                </div>
+
+                <div
+                  className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 pt-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Popover bubble */}
+                  <div className="min-h-[88px] w-full max-w-sm">
+                    {activeItem ? (
+                      <div
+                        role="dialog"
+                        style={{
+                          backgroundColor: colors.surface,
+                          borderColor: colors.accent,
+                          borderRadius: cardRadius,
+                        }}
+                        className="relative border px-5 py-3.5 text-left shadow-xl"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold" style={{ fontFamily: headingFont }}>
+                            {txt(activeItem.popoverTitle)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveDockId(null)}
+                            className="text-xs opacity-60 hover:opacity-100"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <p className="m-0 mt-1 text-xs leading-relaxed" style={{ color: colors.muted }}>
+                          {txt(activeItem.popoverBody)}
+                        </p>
+                      </div>
+                    ) : (
+                      <div
+                        className="flex h-[88px] items-center justify-center rounded-xl border border-dashed px-4 text-center text-xs"
+                        style={{ borderColor: colors.border, color: colors.muted }}
+                      >
+                        {lang === "ru"
+                          ? "Нажмите на иконку дока ниже, чтобы открыть Popover"
+                          : "Popover oynasini ochish uchun quyidagi dok belgisini bosing"}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* macOS-style floating dock bar */}
+                  <div
+                    style={{
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: `${Math.max(16, s.cardRadius)}px`,
+                    }}
+                    className="inline-flex flex-wrap items-center justify-center gap-3 border px-4 py-3 shadow-lg"
+                  >
+                    {dockItems.map((item) => {
+                      const active = activeDockId === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setActiveDockId(active ? null : item.id)}
+                          aria-label={txt(item.label)}
+                          title={txt(item.label)}
+                          style={{
+                            backgroundColor: active ? colors.accent : `${colors.accent}12`,
+                            borderColor: active ? colors.accent : colors.border,
+                            color: active ? palette.accentText : colors.text,
+                            borderRadius: btnRadius,
+                          }}
+                          className="ntui-dock-btn relative flex h-12 w-12 items-center justify-center border text-lg font-semibold"
+                        >
+                          <span>{item.icon}</span>
+                          {item.badgeCount && item.badgeCount > 0 && (
+                            <span className="font-mono-num absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold text-white shadow">
+                              {item.badgeCount}
+                            </span>
+                          )}
+                          {active && (
+                            <span
+                              style={{ backgroundColor: colors.accent }}
+                              className="absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* namethatui.com: BREADCRUMB (COLLAPSIBLE ELLIPSIS) */}
+          {block.type === "breadcrumb" && (() => {
+            const crumbs = block.content.breadcrumbs ?? [];
+            const shouldCollapse = !breadcrumbExpanded && crumbs.length > 3;
+            const visibleCrumbs = shouldCollapse
+              ? [crumbs[0], null, crumbs[crumbs.length - 1]]
+              : crumbs;
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <nav
+                  aria-label="Breadcrumb"
+                  className="flex flex-wrap items-center gap-1.5 text-sm"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {visibleCrumbs.map((crumb, idx) => {
+                    const isLast = idx === visibleCrumbs.length - 1;
+                    return (
+                      <span key={crumb ? crumb.id : "ellipsis"} className="inline-flex items-center gap-1.5">
+                        {idx > 0 && (
+                          <span className="opacity-40" aria-hidden>
+                            /
+                          </span>
+                        )}
+                        {crumb === null ? (
+                          <button
+                            type="button"
+                            onClick={() => setBreadcrumbExpanded(true)}
+                            title={lang === "ru" ? "Показать все разделы" : "Barcha bo'limlarni ko'rsatish"}
+                            style={{
+                              borderColor: colors.border,
+                              backgroundColor: colors.surface,
+                              color: colors.muted,
+                            }}
+                            className="font-mono-num rounded border px-1.5 py-0.5 text-xs font-semibold hover:opacity-80"
+                          >
+                            ...
+                          </button>
+                        ) : isLast ? (
+                          <span
+                            aria-current="page"
+                            className="font-semibold"
+                            style={{ color: colors.text }}
+                          >
+                            {txt(crumb.label)}
+                          </span>
+                        ) : (
+                          <span
+                            className="cursor-pointer transition-opacity hover:opacity-80"
+                            style={{ color: colors.muted }}
+                          >
+                            {txt(crumb.label)}
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })}
+                  {breadcrumbExpanded && crumbs.length > 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setBreadcrumbExpanded(false)}
+                      className="ml-2 text-[11px] underline opacity-60 hover:opacity-100"
+                      style={{ color: colors.muted }}
+                    >
+                      {lang === "ru" ? "Свернуть" : "Yig'ish"}
+                    </button>
+                  )}
+                </nav>
+
+                {block.content.primaryCta && (
+                  <span
+                    style={{
+                      backgroundColor: `${colors.accent}16`,
+                      color: colors.accent,
+                      borderRadius: btnRadius,
+                    }}
+                    className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
+                  >
+                    {renderEditable("primaryCta", txt(block.content.primaryCta), "span", "")}
+                  </span>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* namethatui.com: LIQUID GLASS */}
+          {block.type === "liquid-glass" && (
+            <div
+              className="relative overflow-hidden px-6 py-12 sm:px-10"
+              style={{
+                borderRadius: cardRadius,
+                background:
+                  `radial-gradient(circle at 18% 22%, ${colors.accent} 0%, transparent 52%), ` +
+                  `radial-gradient(circle at 84% 78%, #0D9488 0%, transparent 54%), ` +
+                  `radial-gradient(circle at 72% 18%, #6366F1 0%, transparent 48%), ` +
+                  `#0F172A`,
+              }}
+            >
+              <div
+                className={`ntui-liquid-glass relative z-10 mx-auto flex max-w-2xl flex-col gap-4 p-8 sm:p-10 text-white ${alignItemsClass}`}
+                style={{ borderRadius: `${Math.max(16, s.cardRadius)}px` }}
+              >
+                {block.content.eyebrow &&
+                  renderEditable(
+                    "eyebrow",
+                    txt(block.content.eyebrow),
+                    "div",
+                    "font-mono-num text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80"
+                  )}
+                {renderEditable("title", txt(block.content.title), "h2", "m-0 text-white", headingStyle)}
+                {block.content.subtitle &&
+                  renderEditable(
+                    "subtitle",
+                    txt(block.content.subtitle),
+                    "p",
+                    "m-0 max-w-xl text-white/80"
+                  )}
+
+                {(block.content.glassPills ?? []).length > 0 && (
+                  <div className={`mt-1 flex flex-wrap gap-2 ${justifyBtnsClass}`}>
+                    {(block.content.glassPills ?? []).map((pill, i) => (
+                      <span
+                        key={i}
+                        className="font-mono-num rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur"
+                      >
+                        {txt(pill)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {block.content.primaryCta && (
+                  <div className={`mt-2 flex ${justifyBtnsClass}`}>
+                    <span
+                      style={{ borderRadius: btnRadius }}
+                      className="inline-flex items-center border border-white/40 bg-white/90 px-6 py-2.5 text-sm font-bold text-[#0F172A] shadow-lg"
+                    >
+                      {renderEditable("primaryCta", txt(block.content.primaryCta), "span", "")}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
