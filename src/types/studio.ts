@@ -11,8 +11,12 @@ export type TemplateNiche = "news" | "shop" | "business" | "corporate";
 
 export type BlockType =
   | "navbar"
+  | "spotlight-hero"
   | "hero"
   | "features"
+  | "bento"
+  | "marquee"
+  | "steps"
   | "tabs"
   | "compare"
   | "feed"
@@ -151,11 +155,37 @@ export interface FaqItem {
   answer: LocalizedText;
 }
 
+export interface BentoCardItem {
+  id: string;
+  span?: 1 | 2;
+  tag: LocalizedText;
+  title: LocalizedText;
+  description: LocalizedText;
+  metric?: LocalizedText;
+}
+
+export interface MarqueeItem {
+  id: string;
+  label: LocalizedText;
+  note?: LocalizedText;
+}
+
+export interface StepItem {
+  id: string;
+  step: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  highlight: LocalizedText;
+  metric: LocalizedText;
+}
+
 export interface BlockContent {
+  sourceBadge?: "21st.dev" | "open-ui";
   openUiRef?: string;
   eyebrow?: LocalizedText;
   title?: LocalizedText;
   subtitle?: LocalizedText;
+  waitlistPlaceholder?: LocalizedText;
   heroPills?: LocalizedText[];
   navLinks?: Array<{ label: LocalizedText; href: string }>;
   primaryCta?: LocalizedText;
@@ -165,6 +195,9 @@ export interface BlockContent {
   imageUrl?: string;
   imageAlt?: LocalizedText;
   items?: FeatureItem[];
+  bentoCards?: BentoCardItem[];
+  marqueeItems?: MarqueeItem[];
+  steps?: StepItem[];
   tabs?: TabShowcaseItem[];
   compare?: CompareData;
   tiers?: PricingTier[];

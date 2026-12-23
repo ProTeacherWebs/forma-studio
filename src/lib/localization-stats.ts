@@ -105,6 +105,25 @@ export function getBlockLocStatus(block: BlockInstance): LocStatus {
     checkPair(fq.question.ru, fq.question.uz);
     checkPair(fq.answer.ru, fq.answer.uz);
   }
+  for (const bc of block.content.bentoCards ?? []) {
+    checkPair(bc.tag.ru, bc.tag.uz);
+    checkPair(bc.title.ru, bc.title.uz);
+    checkPair(bc.description.ru, bc.description.uz);
+    if (bc.metric) checkPair(bc.metric.ru, bc.metric.uz);
+  }
+  for (const mq of block.content.marqueeItems ?? []) {
+    checkPair(mq.label.ru, mq.label.uz);
+    if (mq.note) checkPair(mq.note.ru, mq.note.uz);
+  }
+  for (const stp of block.content.steps ?? []) {
+    checkPair(stp.title.ru, stp.title.uz);
+    checkPair(stp.description.ru, stp.description.uz);
+    checkPair(stp.highlight.ru, stp.highlight.uz);
+    checkPair(stp.metric.ru, stp.metric.uz);
+  }
+  if (block.content.waitlistPlaceholder) {
+    checkPair(block.content.waitlistPlaceholder.ru, block.content.waitlistPlaceholder.uz);
+  }
 
   return {
     ruOk: ruCount > 0,
@@ -205,6 +224,23 @@ export function getProjectLocalizationReport(
         track(fq.question);
         track(fq.answer);
       }
+      for (const bc of blk.content.bentoCards ?? []) {
+        track(bc.tag);
+        track(bc.title);
+        track(bc.description);
+        track(bc.metric);
+      }
+      for (const mq of blk.content.marqueeItems ?? []) {
+        track(mq.label);
+        track(mq.note);
+      }
+      for (const stp of blk.content.steps ?? []) {
+        track(stp.title);
+        track(stp.description);
+        track(stp.highlight);
+        track(stp.metric);
+      }
+      track(blk.content.waitlistPlaceholder);
     }
   }
 
@@ -304,6 +340,25 @@ export function extractBlockTranslatableMap(
     if (fq.question[sourceLang]?.trim()) out[`faqs.${i}.question`] = fq.question[sourceLang];
     if (fq.answer[sourceLang]?.trim()) out[`faqs.${i}.answer`] = fq.answer[sourceLang];
   });
+  block.content.bentoCards?.forEach((bc, i) => {
+    if (bc.tag[sourceLang]?.trim()) out[`bentoCards.${i}.tag`] = bc.tag[sourceLang];
+    if (bc.title[sourceLang]?.trim()) out[`bentoCards.${i}.title`] = bc.title[sourceLang];
+    if (bc.description[sourceLang]?.trim()) out[`bentoCards.${i}.description`] = bc.description[sourceLang];
+    if (bc.metric?.[sourceLang]?.trim()) out[`bentoCards.${i}.metric`] = bc.metric[sourceLang];
+  });
+  block.content.marqueeItems?.forEach((mq, i) => {
+    if (mq.label[sourceLang]?.trim()) out[`marqueeItems.${i}.label`] = mq.label[sourceLang];
+    if (mq.note?.[sourceLang]?.trim()) out[`marqueeItems.${i}.note`] = mq.note[sourceLang];
+  });
+  block.content.steps?.forEach((stp, i) => {
+    if (stp.title[sourceLang]?.trim()) out[`steps.${i}.title`] = stp.title[sourceLang];
+    if (stp.description[sourceLang]?.trim()) out[`steps.${i}.description`] = stp.description[sourceLang];
+    if (stp.highlight[sourceLang]?.trim()) out[`steps.${i}.highlight`] = stp.highlight[sourceLang];
+    if (stp.metric[sourceLang]?.trim()) out[`steps.${i}.metric`] = stp.metric[sourceLang];
+  });
+  if (block.content.waitlistPlaceholder?.[sourceLang]?.trim()) {
+    out.waitlistPlaceholder = block.content.waitlistPlaceholder[sourceLang];
+  }
 
   return out;
 }
@@ -398,6 +453,25 @@ export function applyBlockTranslatedMap(
     if (map[`faqs.${i}.question`]?.trim()) fq.question[targetLang] = map[`faqs.${i}.question`];
     if (map[`faqs.${i}.answer`]?.trim()) fq.answer[targetLang] = map[`faqs.${i}.answer`];
   });
+  clone.content.bentoCards?.forEach((bc, i) => {
+    if (map[`bentoCards.${i}.tag`]?.trim()) bc.tag[targetLang] = map[`bentoCards.${i}.tag`];
+    if (map[`bentoCards.${i}.title`]?.trim()) bc.title[targetLang] = map[`bentoCards.${i}.title`];
+    if (map[`bentoCards.${i}.description`]?.trim()) bc.description[targetLang] = map[`bentoCards.${i}.description`];
+    if (bc.metric && map[`bentoCards.${i}.metric`]?.trim()) bc.metric[targetLang] = map[`bentoCards.${i}.metric`];
+  });
+  clone.content.marqueeItems?.forEach((mq, i) => {
+    if (map[`marqueeItems.${i}.label`]?.trim()) mq.label[targetLang] = map[`marqueeItems.${i}.label`];
+    if (mq.note && map[`marqueeItems.${i}.note`]?.trim()) mq.note[targetLang] = map[`marqueeItems.${i}.note`];
+  });
+  clone.content.steps?.forEach((stp, i) => {
+    if (map[`steps.${i}.title`]?.trim()) stp.title[targetLang] = map[`steps.${i}.title`];
+    if (map[`steps.${i}.description`]?.trim()) stp.description[targetLang] = map[`steps.${i}.description`];
+    if (map[`steps.${i}.highlight`]?.trim()) stp.highlight[targetLang] = map[`steps.${i}.highlight`];
+    if (map[`steps.${i}.metric`]?.trim()) stp.metric[targetLang] = map[`steps.${i}.metric`];
+  });
+  if (clone.content.waitlistPlaceholder && map.waitlistPlaceholder?.trim()) {
+    clone.content.waitlistPlaceholder[targetLang] = map.waitlistPlaceholder;
+  }
 
   return clone;
 }

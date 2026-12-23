@@ -2,6 +2,7 @@
 
 import {
   Download,
+  Eye,
   Monitor,
   Plus,
   Redo2,
@@ -30,6 +31,7 @@ interface TopToolbarProps {
   onUndo: () => void;
   onRedo: () => void;
   onTranslatePage: () => void;
+  onOpenPreview: () => void;
   onOpenExport: () => void;
 }
 
@@ -50,6 +52,7 @@ export function TopToolbar({
   onUndo,
   onRedo,
   onTranslatePage,
+  onOpenPreview,
   onOpenExport,
 }: TopToolbarProps) {
   const breakpoints: Array<{ id: Breakpoint; width: string; icon: typeof Monitor; label: string }> = [
@@ -184,6 +187,19 @@ export function TopToolbar({
         >
           <Sparkles className="h-3.5 w-3.5 text-[#60A5FA]" />
           <span>{isTranslatingPage ? t(lang, "aiTranslating") : "RU ↔ UZ"}</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="btn-site-preview"
+          onClick={onOpenPreview}
+          title={lang === "ru" ? "Предпросмотр страницы" : "Sahifani ko'rish"}
+          className="flex h-8 items-center gap-1.5 rounded-md border border-[#272B33] bg-[#1E2128] px-2.5 text-xs font-medium text-[#E5E7EB] hover:border-[#343A46] hover:bg-[#252932]"
+        >
+          <Eye className="h-3.5 w-3.5 text-[#9CA3AF]" />
+          <span className="hidden lg:inline">
+            {lang === "ru" ? "Предпросмотр" : "Ko'rish"}
+          </span>
         </button>
 
         <button

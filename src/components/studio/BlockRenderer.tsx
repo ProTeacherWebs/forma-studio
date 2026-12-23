@@ -28,6 +28,7 @@ interface BlockRendererProps {
   items: CmsItem[];
   spacingHighlight: SpacingHighlight;
   isSelected: boolean;
+  readOnly?: boolean;
   onInlineEdit: (
     field:
       | "eyebrow"
@@ -52,11 +53,17 @@ export function BlockRenderer({
   items,
   spacingHighlight,
   isSelected,
+  readOnly = false,
   onInlineEdit,
   chromeCompiledCss,
   chromeRenderedHtml,
 }: BlockRendererProps) {
-  // Интерактивное состояние Open UI паттернов
+  // Интерактивное состояние Open UI и 21st.dev паттернов
+  const [spotlightPos, setSpotlightPos] = useState<{ x: number; y: number } | null>(null);
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [waitlistDone, setWaitlistDone] = useState(false);
+  const [activeBentoId, setActiveBentoId] = useState<string | null>(null);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [activeNavIdx, setActiveNavIdx] = useState(0);
   const [heroPillIdx, setHeroPillIdx] = useState(0);
   const [featuresView, setFeaturesView] = useState<"stack" | "grid">("stack");
@@ -167,24 +174,29 @@ export function BlockRenderer({
     Tag: "div" | "h1" | "h2" | "p" | "span",
     className: string,
     style?: React.CSSProperties
-  ) => (
-    <Tag
-      contentEditable
-      suppressContentEditableWarning
-      onBlur={(e) => {
-        const next = e.currentTarget.textContent ?? "";
-        if (next !== value) onInlineEdit(field, next);
-      }}
-      onClick={(e) => e.stopPropagation()}
-      className={`inline-editable ${className}`}
-      style={style}
-    >
-      {value}
-    </Tag>
-  );
+  ) =>
+    readOnly ? (
+      <Tag className={className} style={style}>
+        {value}
+      </Tag>
+    ) : (
+      <Tag
+        contentEditable
+        suppressContentEditableWarning
+        onBlur={(e) => {
+          const next = e.currentTarget.textContent ?? "";
+          if (next !== value) onInlineEdit(field, next);
+        }}
+        onClick={(e) => e.stopPropagation()}
+        className={`inline-editable ${className}`}
+        style={style}
+      >
+        {value}
+      </Tag>
+    );
 
   // DevTools Box-Model подсветка всех расстояний и размеров прямо на холсте
-  const hl = isSelected ? spacingHighlight : null;
+  const hl = !readOnly && isSelected ? spacingHighlight : null;
   const showMarginOverlay =
     hl === "margin" || hl === "margin-top" || hl === "margin-bottom";
   const showPaddingOverlay =
@@ -442,6 +454,347 @@ export function BlockRenderer({
               </span>
             </div>
           )}
+
+          {/* 21ST.DEV: SPOTLIGHT HERO */}
+          {block.type === "spotlight-hero" && (
+            <div
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setSpotlightPos({
+                  x: e.clientX - rect.left,
+                  y: e.clientY - rect.top,
+                });
+              }}
+              onMouseLeave={() => setSpotlightPos(null)}
+              className="relative overflow-hidden rounded-xl py-8 px-4"
+            >
+              <div aria-hidden className="tw21-grid-bg pointer-events-none absolute inset-0 opacity-50" />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                style={{
+                  opacity: spotlightPos ? 1 : 0.75,
+                  background: spotlightPos
+                    ? `radial-gradient(520px circle at ${spotlightPos.x}px ${spotlightPos.y}px, ${colors.accent}44, transparent 70%)`
+                    : `radial-gradient(480px circle at 50% 0%, ${colors.accent}38, transparent 70%)`,
+                }}
+              />
+              <div className={`relative z-10 mx-auto flex max-w-3xl flex-col gap-5 ${alignItemsClass}`}>
+                {block.content.eyebrow && (
+                  <span
+                    style={{
+                      borderColor: `${colors.accent}66`,
+                      backgroundColor: `${colors.accent}18`,
+                      color: colors.accent,
+                    }}
+                    className="font-mono-num inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: colors.accent }} />
+                    {renderEditable("eyebrow", txt(block.content.eyebrow), "span", "")}
+                  </span>
+                )}
+                {renderEditable("title", txt(block.content.title), "h1", "m-0", headingStyle)}
+                {block.content.subtitle &&
+                  renderEditable("subtitle", txt(block.content.subtitle), "p", "m-0 max-w-2xl", {
+                    color: colors.muted,
+                  })}
+                <form
+                  onClick={(e) => e.stopPropagation()}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (waitlistEmail.trim()) setWaitlistDone(true);
+                  }}
+                  className={`mt-2 flex w-full max-w-md flex-wrap gap-2 ${justifyBtnsClass}`}
+                >
+                  {waitlistDone ? (
+                    <div
+                      style={{
+                        borderColor: "#10B981",
+                        backgroundColor: "rgba(16,185,129,0.16)",
+                        color: "#A7F3D0",
+                        borderRadius: btnRadius,
+                      }}
+                      className="w-full border px-4 py-2.5 text-center text-sm font-semibold"
+                    >
+                      {lang === "ru"
+                        ? "Заявка принята! Проверьте почту."
+                        : "Ariza qabul qilindi! Pochtani tekshiring."}
+                    </div>
+                  ) : (
+                    <>
+                      <input
+                        type="email"
+                        value={waitlistEmail}
+                        onChange={(e) => setWaitlistEmail(e.target.value)}
+                        placeholder={txt(block.content.waitlistPlaceholder) || "name@company.uz"}
+                        style={{
+                          borderColor: colors.border,
+                          backgroundColor: colors.surface,
+                          color: colors.text,
+                          borderRadius: btnRadius,
+                        }}
+                        className="h-11 min-w-[200px] flex-1 border px-4 text-sm outline-none"
+                      />
+                      <button
+                        type="submit"
+                        style={{
+                          backgroundColor: colors.accent,
+                          color: palette.accentText,
+                          borderRadius: btnRadius,
+                        }}
+                        className="h-11 px-5 text-sm font-semibold"
+                      >
+                        {txt(block.content.primaryCta) || (lang === "ru" ? "Начать" : "Boshlash")}
+                      </button>
+                    </>
+                  )}
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* 21ST.DEV: BENTO GRID */}
+          {block.type === "bento" && (
+            <div className="flex flex-col gap-6">
+              <div className={`flex flex-col gap-2 ${alignItemsClass}`}>
+                {block.content.eyebrow &&
+                  renderEditable(
+                    "eyebrow",
+                    txt(block.content.eyebrow),
+                    "div",
+                    "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                    { color: colors.accent }
+                  )}
+                {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+              </div>
+
+              <DevToolsGapGrid
+                showGap={showGapOverlay}
+                gapPx={s.gap}
+                className={`grid ${breakpoint === "mobile" ? "grid-cols-1" : "grid-cols-12"}`}
+                style={{ gap: `${s.gap}px` }}
+              >
+                {(block.content.bentoCards ?? []).map((card) => {
+                  const colCls =
+                    breakpoint === "mobile"
+                      ? ""
+                      : card.span === 2
+                        ? "col-span-7"
+                        : "col-span-5";
+                  const active = activeBentoId === card.id;
+                  return (
+                    <div
+                      key={card.id}
+                      onMouseEnter={() => setActiveBentoId(card.id)}
+                      onMouseLeave={() => setActiveBentoId(null)}
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderColor: active ? colors.accent : colors.border,
+                        borderRadius: cardRadius,
+                        backgroundImage: active
+                          ? `radial-gradient(360px circle at 20% 0%, ${colors.accent}22, transparent 70%)`
+                          : undefined,
+                      }}
+                      className={`${colCls} flex min-h-[168px] flex-col justify-between gap-4 border p-6 text-left transition-all duration-200`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="font-mono-num text-[11px] font-semibold uppercase tracking-wider"
+                          style={{ color: colors.accent }}
+                        >
+                          {txt(card.tag)}
+                        </span>
+                        {card.metric && (
+                          <span
+                            className="font-mono-num rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                            style={{ borderColor: colors.border, color: colors.text }}
+                          >
+                            {txt(card.metric)}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="m-0 text-xl font-bold" style={{ fontFamily: headingFont }}>
+                          {txt(card.title)}
+                        </h3>
+                        <p className="m-0 mt-1.5 text-sm leading-relaxed" style={{ color: colors.muted }}>
+                          {txt(card.description)}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </DevToolsGapGrid>
+            </div>
+          )}
+
+          {/* 21ST.DEV: MARQUEE */}
+          {block.type === "marquee" && (
+            <div className="flex flex-col gap-5">
+              {block.content.eyebrow && (
+                <div className={`flex flex-col ${alignItemsClass}`}>
+                  {renderEditable(
+                    "eyebrow",
+                    txt(block.content.eyebrow),
+                    "div",
+                    "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                    { color: colors.muted }
+                  )}
+                </div>
+              )}
+              <div className="tw21-marquee-mask">
+                <div className="tw21-marquee-track">
+                  {[...(block.content.marqueeItems ?? []), ...(block.content.marqueeItems ?? [])].map(
+                    (mq, idx) => (
+                      <div
+                        key={`${mq.id}-${idx}`}
+                        style={{
+                          backgroundColor: colors.surface,
+                          borderColor: colors.border,
+                          borderRadius: cardRadius,
+                        }}
+                        className="flex items-center gap-3 border px-5 py-3 shrink-0"
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: colors.accent }}
+                        />
+                        <span className="text-sm font-bold whitespace-nowrap" style={{ fontFamily: headingFont }}>
+                          {txt(mq.label)}
+                        </span>
+                        {mq.note && (
+                          <span className="font-mono-num text-[11px] whitespace-nowrap" style={{ color: colors.muted }}>
+                            · {txt(mq.note)}
+                          </span>
+                        )}
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 21ST.DEV: FEATURE STEPS */}
+          {block.type === "steps" && (() => {
+            const steps = block.content.steps ?? [];
+            const activeStep = steps.length > 0 ? steps[activeStepIdx % steps.length] : null;
+            return (
+              <div className="flex flex-col gap-6">
+                <div className={`flex flex-col gap-2 ${alignItemsClass}`}>
+                  {block.content.eyebrow &&
+                    renderEditable(
+                      "eyebrow",
+                      txt(block.content.eyebrow),
+                      "div",
+                      "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                      { color: colors.accent }
+                    )}
+                  {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                </div>
+
+                {activeStep && (
+                  <DevToolsGapGrid
+                    showGap={showGapOverlay}
+                    gapPx={s.gap}
+                    className={`grid items-stretch ${breakpoint === "mobile" ? "grid-cols-1" : "grid-cols-12"}`}
+                    style={{ gap: `${s.gap}px` }}
+                  >
+                    <div
+                      className={breakpoint === "mobile" ? "flex flex-col gap-2" : "col-span-6 flex flex-col gap-2.5"}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {steps.map((stp, idx) => {
+                        const active = idx === activeStepIdx % steps.length;
+                        return (
+                          <button
+                            key={stp.id}
+                            type="button"
+                            onClick={() => setActiveStepIdx(idx)}
+                            style={{
+                              backgroundColor: active ? colors.surface : "transparent",
+                              borderColor: active ? colors.accent : colors.border,
+                              borderRadius: cardRadius,
+                            }}
+                            className="relative flex flex-col gap-1 overflow-hidden border p-4 text-left transition-all"
+                          >
+                            {active && (
+                              <span
+                                style={{ backgroundColor: colors.accent }}
+                                className="absolute inset-y-0 left-0 w-1"
+                              />
+                            )}
+                            <div className="flex items-center justify-between pl-1">
+                              <span
+                                className="font-mono-num text-xs font-bold"
+                                style={{ color: colors.accent }}
+                              >
+                                {stp.step}
+                              </span>
+                              <span className="font-mono-num text-[11px]" style={{ color: colors.muted }}>
+                                {txt(stp.metric)}
+                              </span>
+                            </div>
+                            <span className="pl-1 text-base font-bold" style={{ fontFamily: headingFont }}>
+                              {txt(stp.title)}
+                            </span>
+                            <span className="pl-1 text-sm" style={{ color: colors.muted }}>
+                              {txt(stp.description)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderColor: colors.accent,
+                        borderRadius: cardRadius,
+                        backgroundImage: `radial-gradient(400px circle at 100% 0%, ${colors.accent}20, transparent 70%)`,
+                      }}
+                      className={`${
+                        breakpoint === "mobile" ? "" : "col-span-6"
+                      } flex flex-col justify-between gap-6 border p-7 text-left shadow-lg`}
+                    >
+                      <span
+                        className="font-mono-num w-fit rounded-full px-3 py-1 text-[11px] font-bold uppercase"
+                        style={{ backgroundColor: `${colors.accent}1C`, color: colors.accent }}
+                      >
+                        {txt(activeStep.highlight)}
+                      </span>
+                      <div>
+                        <div className="font-mono-num text-5xl font-extrabold" style={{ color: colors.accent }}>
+                          {txt(activeStep.metric)}
+                        </div>
+                        <h3 className="m-0 mt-3 text-2xl font-bold" style={{ fontFamily: headingFont }}>
+                          {txt(activeStep.title)}
+                        </h3>
+                        <p className="m-0 mt-2 text-sm leading-relaxed" style={{ color: colors.muted }}>
+                          {txt(activeStep.description)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveStepIdx((i) => (i + 1) % steps.length);
+                        }}
+                        style={{
+                          backgroundColor: colors.accent,
+                          color: palette.accentText,
+                          borderRadius: btnRadius,
+                        }}
+                        className="w-fit px-4 py-2 text-xs font-semibold"
+                      >
+                        {lang === "ru" ? "Следующий шаг →" : "Keyingi qadam →"}
+                      </button>
+                    </div>
+                  </DevToolsGapGrid>
+                )}
+              </div>
+            );
+          })()}
 
           {/* 1. NAVBAR (open-ui · 051/023 — Aave Pill + Pool Sticky) */}
           {block.type === "navbar" && (

@@ -78,6 +78,7 @@ export type BlockCatalogGroup =
 export interface BlockCatalogItem {
   type: Exclude<BlockType, "chrome">;
   group: Exclude<BlockCatalogGroup, "all">;
+  source: "21st.dev" | "open-ui";
   openUiRef: string;
   name: { ru: string; uz: string };
   description: { ru: string; uz: string };
@@ -85,8 +86,53 @@ export interface BlockCatalogItem {
 
 export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
+    type: "spotlight-hero",
+    group: "navigation",
+    source: "21st.dev",
+    openUiRef: "21st.dev · Spotlight Hero",
+    name: { ru: "Spotlight Hero (SaaS)", uz: "Spotlight Hero (SaaS)" },
+    description: {
+      ru: "Радиальный прожектор за курсором, сетка и форма заявки",
+      uz: "Kursor ortidan nur, tarmoq va ariza shakli",
+    },
+  },
+  {
+    type: "bento",
+    group: "content",
+    source: "21st.dev",
+    openUiRef: "21st.dev · Bento Grid",
+    name: { ru: "Bento-сетка (Spotlight)", uz: "Bento tarmoq (Spotlight)" },
+    description: {
+      ru: "Асимметричная Bento-сетка с подсветкой карточек",
+      uz: "Yorug'lik effektli assimetrik Bento tarmog'i",
+    },
+  },
+  {
+    type: "marquee",
+    group: "commerce",
+    source: "21st.dev",
+    openUiRef: "21st.dev · Marquee",
+    name: { ru: "Бегущая лента (Marquee)", uz: "Yuguruvchi lenta (Marquee)" },
+    description: {
+      ru: "Бесконечный поток логотипов/партнёров с паузой на hover",
+      uz: "Hoverda to'xtovchi cheksiz hamkorlar lentasi",
+    },
+  },
+  {
+    type: "steps",
+    group: "content",
+    source: "21st.dev",
+    openUiRef: "21st.dev · Feature Steps",
+    name: { ru: "Шаги работы (Feature Steps)", uz: "Ish bosqichlari (Steps)" },
+    description: {
+      ru: "Интерактивный список этапов с живой карточкой-превью",
+      uz: "Jonli karta-prevyuli interaktiv bosqichlar",
+    },
+  },
+  {
     type: "navbar",
     group: "navigation",
+    source: "open-ui",
     openUiRef: "open-ui · 051/023",
     name: { ru: "Шапка (Pill Navbar)", uz: "Yuqori menyu (Pill)" },
     description: {
@@ -97,6 +143,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "hero",
     group: "navigation",
+    source: "open-ui",
     openUiRef: "open-ui · 093/078",
     name: { ru: "Обложка (Pill Tap Hero)", uz: "Muqova (Pill Tap Hero)" },
     description: {
@@ -107,6 +154,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "features",
     group: "content",
+    source: "open-ui",
     openUiRef: "open-ui · 045",
     name: { ru: "Колода карточек (Stack)", uz: "Karta kolodasi (Stack)" },
     description: {
@@ -117,6 +165,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "tabs",
     group: "content",
+    source: "open-ui",
     openUiRef: "open-ui · 067/051",
     name: { ru: "Мульти-вкладки (Tabs)", uz: "Multi-tablar (Tabs)" },
     description: {
@@ -127,6 +176,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "compare",
     group: "content",
+    source: "open-ui",
     openUiRef: "open-ui · 018",
     name: { ru: "Сравнение (Slide Compare)", uz: "Taqqoslash (Compare)" },
     description: {
@@ -137,6 +187,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "feed",
     group: "commerce",
+    source: "open-ui",
     openUiRef: "open-ui · 069",
     name: { ru: "Лента и витрина (Sheet)", uz: "Lenta va vitrina (Sheet)" },
     description: {
@@ -147,6 +198,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "stats",
     group: "content",
+    source: "open-ui",
     openUiRef: "open-ui · 035",
     name: { ru: "Метрики (Timeline Stats)", uz: "Ko'rsatkichlar (Stats)" },
     description: {
@@ -157,6 +209,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "pricing",
     group: "commerce",
+    source: "open-ui",
     openUiRef: "open-ui · 051",
     name: { ru: "Тарифы (Billing Pill)", uz: "Tariflar (Billing Pill)" },
     description: {
@@ -167,6 +220,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "testimonials",
     group: "content",
+    source: "open-ui",
     openUiRef: "open-ui · 053",
     name: { ru: "Отзывы (3D Tilt Deck)", uz: "Sharhlar (3D Tilt)" },
     description: {
@@ -177,6 +231,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "faq",
     group: "closing",
+    source: "open-ui",
     openUiRef: "open-ui · 004",
     name: { ru: "Вопросы (Accordion FAQ)", uz: "Savollar (Accordion)" },
     description: {
@@ -187,6 +242,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "cta",
     group: "closing",
+    source: "open-ui",
     openUiRef: "open-ui · 087",
     name: { ru: "CTA (3D Card Reveal)", uz: "CTA (3D Card Reveal)" },
     description: {
@@ -197,6 +253,7 @@ export const BLOCK_CATALOG: BlockCatalogItem[] = [
   {
     type: "footer",
     group: "closing",
+    source: "open-ui",
     openUiRef: "open-ui · 081",
     name: { ru: "Подвал (Dia Mesh Footer)", uz: "Podval (Dia Mesh)" },
     description: {
@@ -981,6 +1038,24 @@ function createBusinessTemplate(): SiteProject {
             }),
           },
           {
+            id: "blk-biz-marquee",
+            type: "marquee",
+            label: { ru: "Партнёры (21st.dev Marquee)", uz: "Hamkorlar (Marquee)" },
+            content: {
+              sourceBadge: "21st.dev",
+              openUiRef: "21st.dev · Marquee",
+              eyebrow: { ru: "НАМ ДОВЕРЯЮТ", uz: "BIZGA ISHONISHADI" },
+              marqueeItems: [
+                { id: "m1", label: { ru: "PayLink UZ", uz: "PayLink UZ" }, note: { ru: "Финтех", uz: "Fintex" } },
+                { id: "m2", label: { ru: "Uzum Retail", uz: "Uzum Retail" }, note: { ru: "E-commerce", uz: "E-commerce" } },
+                { id: "m3", label: { ru: "SilkWay Group", uz: "SilkWay Group" }, note: { ru: "Логистика", uz: "Logistika" } },
+                { id: "m4", label: { ru: "Tashkent Hub", uz: "Tashkent Hub" }, note: { ru: "SaaS", uz: "SaaS" } },
+                { id: "m5", label: { ru: "Samarkand Cloud", uz: "Samarkand Cloud" }, note: { ru: "Инфраструктура", uz: "Infratuzilma" } },
+              ],
+            },
+            design: createDefaultDesign({ sectionTheme: "muted", paddingTop: 32, paddingBottom: 32, cardRadius: 10 }),
+          },
+          {
             id: "blk-biz-pricing",
             type: "pricing",
             label: { ru: "Тарифы (Billing Pill)", uz: "Tariflar (Billing Pill)" },
@@ -1287,6 +1362,52 @@ function createCorporateTemplate(): SiteProject {
             }),
           },
           {
+            id: "blk-corp-bento",
+            type: "bento",
+            label: { ru: "Возможности (21st.dev Bento)", uz: "Imkoniyatlar (Bento)" },
+            content: {
+              sourceBadge: "21st.dev",
+              openUiRef: "21st.dev · Bento Grid",
+              eyebrow: { ru: "ИНФРАСТРУКТУРА B2B", uz: "B2B INFRATUZILMA" },
+              title: { ru: "Собственные терминалы и контроль маршрутов", uz: "O'z terminallarimiz va marshrut nazorati" },
+              bentoCards: [
+                {
+                  id: "bc1",
+                  span: 2,
+                  tag: { ru: "GPS · ТЕЛЕМЕТРИЯ", uz: "GPS · TELEMETRIYA" },
+                  title: { ru: "Онлайн-позиция каждого контейнера", uz: "Har bir konteynerning onlayn holati" },
+                  description: { ru: "Интеграция с 1С и SAP, уведомления о пересечении границ и прогнозируемое время прибытия.", uz: "1C va SAP bilan integratsiya, chegara bildirishnomalari va aniq yetib kelish vaqti." },
+                  metric: { ru: "99.4% SLA", uz: "99.4% SLA" },
+                },
+                {
+                  id: "bc2",
+                  span: 1,
+                  tag: { ru: "ТАМОЖНЯ", uz: "BOJXONA" },
+                  title: { ru: "Электронное декларирование", uz: "Elektron deklaratsiya" },
+                  description: { ru: "Оформление импорта и экспорта за 4 часа.", uz: "Import va eksportni 4 soatda rasmiylashtirish." },
+                  metric: { ru: "4 ч", uz: "4 s" },
+                },
+                {
+                  id: "bc3",
+                  span: 1,
+                  tag: { ru: "СКЛАДЫ A-КЛАССА", uz: "A-SINF OMBOR" },
+                  title: { ru: "Температурный контроль", uz: "Harorat nazorati" },
+                  description: { ru: "12 000 м² стеллажного хранения в Сергели.", uz: "Sergelida 12 000 m² ombor maydoni." },
+                  metric: { ru: "12 000 м²", uz: "12 000 m²" },
+                },
+                {
+                  id: "bc4",
+                  span: 2,
+                  tag: { ru: "МЕЖДУНАРОДНЫЕ КОРИДОРЫ", uz: "XALQARO YO'LAKLAR" },
+                  title: { ru: "Регулярные рейсы из Китая, Турции и ЕС", uz: "Xitoy, Turkiya va Yevropadan muntazam reyslar" },
+                  description: { ru: "Выход каждую среду без перегрузки на границе с полным CMR-страхованием.", uz: "Har chorshanba chegarada qayta yuklamasdan CMR sug'urtasi bilan jo'natish." },
+                  metric: { ru: "11 дней", uz: "11 kun" },
+                },
+              ],
+            },
+            design: createDefaultDesign({ sectionTheme: "muted", cardRadius: 14, gap: 16 }),
+          },
+          {
             id: "blk-corp-feed",
             type: "feed",
             label: { ru: "Новости и маршруты", uz: "Yangiliklar va yo'nalishlar" },
@@ -1354,6 +1475,181 @@ function createCorporateTemplate(): SiteProject {
 export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): BlockInstance {
   const id = `blk-${type}-${Math.random().toString(36).slice(2, 8)}`;
   switch (type) {
+    case "spotlight-hero":
+      return {
+        id,
+        type: "spotlight-hero",
+        label: { ru: "Spotlight Hero (21st.dev)", uz: "Spotlight Hero (21st.dev)" },
+        content: {
+          sourceBadge: "21st.dev",
+          openUiRef: "21st.dev · Spotlight Hero",
+          eyebrow: { ru: "NEW RELEASE · V2.4", uz: "YANGI RELIZ · V2.4" },
+          title: {
+            ru: "Создавайте интерфейсы уровня лучших SaaS-продуктов",
+            uz: "Eng yaxshi SaaS mahsulotlari darajasida interfeys yarating",
+          },
+          subtitle: {
+            ru: "Радиальный прожектор реагирует на движение мыши. Оставьте email — пришлём стартовый набор компонентов.",
+            uz: "Radial nur sichqoncha harakatiga javob beradi. Email qoldiring — boshlang'ich to'plamni yuboramiz.",
+          },
+          waitlistPlaceholder: { ru: "name@company.uz", uz: "ism@kompaniya.uz" },
+          primaryCta: { ru: "Получить доступ", uz: "Kirish olish" },
+          secondaryCta: { ru: "Документация", uz: "Hujjatlar" },
+        },
+        design: createDefaultDesign({
+          sectionTheme: "dark",
+          alignX: "center",
+          headingSize: 50,
+          headingWeight: 800,
+          buttonRadius: 10,
+          paddingTop: 84,
+          paddingBottom: 84,
+        }),
+      };
+    case "bento":
+      return {
+        id,
+        type: "bento",
+        label: { ru: "Bento-сетка (21st.dev)", uz: "Bento tarmoq (21st.dev)" },
+        content: {
+          sourceBadge: "21st.dev",
+          openUiRef: "21st.dev · Bento Grid",
+          eyebrow: { ru: "BENTO GRID · SPOTLIGHT", uz: "BENTO GRID · SPOTLIGHT" },
+          title: {
+            ru: "Всё необходимое для запуска продукта в одной сетке",
+            uz: "Mahsulotni ishga tushirish uchun kerakli hamma narsa",
+          },
+          bentoCards: [
+            {
+              id: "b1",
+              span: 2,
+              tag: { ru: "01 · ВИЗУАЛЬНЫЙ РЕДАКТОР", uz: "01 · VIZUAL MUHARRIR" },
+              title: { ru: "Настройка вёрстки с DevTools-линейками", uz: "DevTools chizg'ichlari bilan verstka" },
+              description: {
+                ru: "Регулируйте отступы, ширину, скругления и gap с точной визуализацией прямо на холсте.",
+                uz: "Oraliqlar, kenglik va gapni to'g'ridan-to'g'ri holstda ko'rib sozlang.",
+              },
+              metric: { ru: "1280 / 768 / 390", uz: "1280 / 768 / 390" },
+            },
+            {
+              id: "b2",
+              span: 1,
+              tag: { ru: "02 · WEBP", uz: "02 · WEBP" },
+              title: { ru: "Авто-сжатие фото", uz: "Foto avto-siqish" },
+              description: {
+                ru: "Ресайз до 1600px через sharp.",
+                uz: "Sharp orqali 1600px gacha o'lcham.",
+              },
+              metric: { ru: "-78%", uz: "-78%" },
+            },
+            {
+              id: "b3",
+              span: 1,
+              tag: { ru: "03 · RU / UZ", uz: "03 · RU / UZ" },
+              title: { ru: "Двуязычность", uz: "Ikki tillilik" },
+              description: {
+                ru: "ИИ-перевод Gemini + Groq.",
+                uz: "Gemini + Groq AI tarjima.",
+              },
+              metric: { ru: "2 языка", uz: "2 til" },
+            },
+            {
+              id: "b4",
+              span: 2,
+              tag: { ru: "04 · ЭКСПОРТ", uz: "04 · EKSPORT" },
+              title: { ru: "Автономный многостраничный ZIP", uz: "Avtonom ko'p sahifali ZIP" },
+              description: {
+                ru: "Чистые HTML, CSS с @media, app.js и папка assets/ — работает даже локально без сервера.",
+                uz: "Toza HTML, CSS @media, app.js va assets/ papkasi — serversiz ishlaydi.",
+              },
+              metric: { ru: "0 зависимостей", uz: "0 bog'liqlik" },
+            },
+          ],
+        },
+        design: createDefaultDesign({
+          gap: 16,
+          cardRadius: 16,
+          paddingTop: 64,
+          paddingBottom: 64,
+        }),
+      };
+    case "marquee":
+      return {
+        id,
+        type: "marquee",
+        label: { ru: "Бегущая лента (21st.dev)", uz: "Yuguruvchi lenta (21st.dev)" },
+        content: {
+          sourceBadge: "21st.dev",
+          openUiRef: "21st.dev · Marquee",
+          eyebrow: { ru: "КОМПАНИИ И ПАРТНЁРЫ", uz: "KOMPANIYALAR VA HAMKORLAR" },
+          marqueeItems: [
+            { id: "mq-1", label: { ru: "PayLink UZ", uz: "PayLink UZ" }, note: { ru: "Финтех", uz: "Fintex" } },
+            { id: "mq-2", label: { ru: "Qadam Tech", uz: "Qadam Tech" }, note: { ru: "Ритейл", uz: "Riteyl" } },
+            { id: "mq-3", label: { ru: "Atlas Logistics", uz: "Atlas Logistics" }, note: { ru: "B2B", uz: "B2B" } },
+            { id: "mq-4", label: { ru: "Vektor Studio", uz: "Vektor Studio" }, note: { ru: "Дизайн", uz: "Dizayn" } },
+            { id: "mq-5", label: { ru: "SilkWay Cloud", uz: "SilkWay Cloud" }, note: { ru: "SaaS", uz: "SaaS" } },
+          ],
+        },
+        design: createDefaultDesign({
+          sectionTheme: "muted",
+          paddingTop: 36,
+          paddingBottom: 36,
+          cardRadius: 10,
+        }),
+      };
+    case "steps":
+      return {
+        id,
+        type: "steps",
+        label: { ru: "Шаги работы (21st.dev)", uz: "Ish bosqichlari (21st.dev)" },
+        content: {
+          sourceBadge: "21st.dev",
+          openUiRef: "21st.dev · Feature Steps",
+          eyebrow: { ru: "КАК ЭТО РАБОТАЕТ", uz: "BU QANDAY ISHLAYDI" },
+          title: { ru: "От идеи до готового сайта за три шага", uz: "G'oyadan tayyor saytgacha uch qadam" },
+          steps: [
+            {
+              id: "stp-1",
+              step: "01",
+              title: { ru: "Выберите шаблон и блоки", uz: "Shablon va bloklarni tanlang" },
+              description: {
+                ru: "Сочетайте готовые компоненты 21st.dev, 21ar/open-ui и свои блоки из Chrome-расширения.",
+                uz: "21st.dev, 21ar/open-ui va Chrome bloklarini birlashtiring.",
+              },
+              highlight: { ru: "16 готовых секций", uz: "16 ta tayyor bo'lim" },
+              metric: { ru: "2 мин", uz: "2 daq" },
+            },
+            {
+              id: "stp-2",
+              step: "02",
+              title: { ru: "Настройте дизайн и контент RU/UZ", uz: "Dizayn va RU/UZ kontentini sozlang" },
+              description: {
+                ru: "Меняйте градиенты, отступы с DevTools-сеткой, адаптив для планшетов и смартфонов.",
+                uz: "Gradiyentlar, DevTools oraliqlari va mobil stillarni sozlang.",
+              },
+              highlight: { ru: "Desktop / Tablet / Mobile", uz: "Desktop / Tablet / Mobile" },
+              metric: { ru: "100%", uz: "100%" },
+            },
+            {
+              id: "stp-3",
+              step: "03",
+              title: { ru: "Выгрузите автономный ZIP", uz: "Avtonom ZIP yuklab oling" },
+              description: {
+                ru: "Получите готовые HTML, CSS, JS и сжатые .webp-изображения без привязки к платформе.",
+                uz: "Platformaga bog'lanmagan HTML, CSS, JS va .webp fayllarni oling.",
+              },
+              highlight: { ru: "Готово к GitHub Pages", uz: "GitHub Pages ga tayyor" },
+              metric: { ru: "1 клик", uz: "1 bosish" },
+            },
+          ],
+        },
+        design: createDefaultDesign({
+          gap: 24,
+          cardRadius: 14,
+          paddingTop: 64,
+          paddingBottom: 64,
+        }),
+      };
     case "navbar":
       return {
         id,

@@ -201,6 +201,81 @@ function renderBlockHtml(
         : "align-left";
 
   const renderInner = (): string => {
+    if (block.type === "spotlight-hero") {
+      return `<div class="tw21-spotlight">
+        <div class="tw21-grid-bg"></div>
+        <div class="section-head ${alignCls}" style="position:relative;z-index:2;max-width:740px;margin:0 auto;">
+          ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+          ${locSpan(block.content.title, "h1", "block-heading")}
+          ${locSpan(block.content.subtitle, "p", "block-subtitle")}
+          <div class="hero-actions ${alignCls}">
+            ${block.content.primaryCta ? `<a href="#cta" class="btn btn-primary" data-i18n-ru="${escapeHtml(block.content.primaryCta.ru)}" data-i18n-uz="${escapeHtml(block.content.primaryCta.uz || block.content.primaryCta.ru)}">${escapeHtml(block.content.primaryCta.ru)}</a>` : ""}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (block.type === "bento") {
+      const cards = (block.content.bentoCards ?? [])
+        .map(
+          (bc) => `<div class="card tw21-bento-card${bc.span === 2 ? " is-wide" : ""}">
+            <div class="pricing-top">
+              ${locSpan(bc.tag, "span", "card-tag")}
+              ${bc.metric ? locSpan(bc.metric, "span", "feed-date") : ""}
+            </div>
+            ${locSpan(bc.title, "h3", "card-title")}
+            ${locSpan(bc.description, "p", "card-text")}
+          </div>`
+        )
+        .join("");
+      return `<div class="section-head ${alignCls}">
+        ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+        ${locSpan(block.content.title, "h2", "block-heading")}
+      </div>
+      <div class="tw21-bento-grid">${cards}</div>`;
+    }
+
+    if (block.type === "marquee") {
+      const doubled = [...(block.content.marqueeItems ?? []), ...(block.content.marqueeItems ?? [])];
+      const pills = doubled
+        .map(
+          (mq) => `<div class="tw21-marquee-item">
+            <span class="tw21-dot"></span>
+            <strong data-i18n-ru="${escapeHtml(mq.label.ru)}" data-i18n-uz="${escapeHtml(mq.label.uz || mq.label.ru)}">${escapeHtml(mq.label.ru)}</strong>
+          </div>`
+        )
+        .join("");
+      return `${block.content.eyebrow ? `<div class="section-head ${alignCls}">${locSpan(block.content.eyebrow, "div", "eyebrow")}</div>` : ""}
+      <div class="tw21-marquee-mask"><div class="tw21-marquee-track">${pills}</div></div>`;
+    }
+
+    if (block.type === "steps") {
+      const steps = block.content.steps ?? [];
+      const btns = steps
+        .map(
+          (stp, i) => `<button type="button" class="tw21-step-btn${i === 0 ? " is-active" : ""}" data-tw21-step-btn="${i}">
+            <span class="card-tag">${escapeHtml(stp.step)}</span>
+            <strong data-i18n-ru="${escapeHtml(stp.title.ru)}" data-i18n-uz="${escapeHtml(stp.title.uz || stp.title.ru)}">${escapeHtml(stp.title.ru)}</strong>
+          </button>`
+        )
+        .join("");
+      const panels = steps
+        .map(
+          (stp, i) => `<div class="card tw21-step-panel${i === 0 ? " is-active" : ""}" data-tw21-step-panel="${i}">
+            ${locSpan(stp.highlight, "span", "card-tag")}
+            ${locSpan(stp.metric, "div", "stat-value")}
+            ${locSpan(stp.title, "h3", "card-title")}
+            ${locSpan(stp.description, "p", "card-text")}
+          </div>`
+        )
+        .join("");
+      return `<div class="section-head ${alignCls}">
+        ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+        ${locSpan(block.content.title, "h2", "block-heading")}
+      </div>
+      <div class="tw21-steps-grid" data-tw21-steps><div class="tw21-steps-list">${btns}</div><div>${panels}</div></div>`;
+    }
+
     if (block.type === "navbar") {
       const links = (block.content.navLinks ?? [])
         .map(
@@ -612,6 +687,28 @@ img { max-width: 100%; display: block; }
 .item-cover { width: 100%; border-radius: 12px; border: 1px solid var(--site-border); margin: 20px 0 28px; }
 .item-body { font-size: 17px; line-height: 1.75; color: var(--site-text); }
 
+/* 21st.dev exported blocks */
+.tw21-spotlight { position: relative; padding: 36px 16px; border-radius: 14px; overflow: hidden; }
+.tw21-grid-bg { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(148,163,184,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.14) 1px, transparent 1px); background-size: 36px 36px; pointer-events: none; }
+.tw21-bento-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--block-gap, 16px); }
+.tw21-bento-card { grid-column: span 5 / span 5; min-height: 160px; justify-content: space-between; }
+.tw21-bento-card.is-wide { grid-column: span 7 / span 7; }
+@keyframes tw21-marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.tw21-marquee-mask { overflow: hidden; width: 100%; }
+.tw21-marquee-track { display: flex; width: max-content; gap: 16px; animation: tw21-marquee 26s linear infinite; }
+.tw21-marquee-item { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--block-border, var(--site-border)); background: var(--block-surface, var(--site-surface)); border-radius: var(--block-card-radius, 10px); padding: 10px 18px; white-space: nowrap; }
+.tw21-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--block-accent, var(--site-accent)); }
+.tw21-steps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--block-gap, 24px); }
+.tw21-steps-list { display: flex; flex-direction: column; gap: 10px; }
+.tw21-step-btn { border: 1px solid var(--block-border, var(--site-border)); background: transparent; color: inherit; border-radius: var(--block-card-radius, 12px); padding: 16px; text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.tw21-step-btn.is-active { border-color: var(--block-accent, var(--site-accent)); background: var(--block-surface, var(--site-surface)); }
+.tw21-step-panel { display: none; min-height: 200px; justify-content: center; }
+.tw21-step-panel.is-active { display: flex; }
+@media (max-width: 768px) {
+  .tw21-bento-card, .tw21-bento-card.is-wide { grid-column: span 12 / span 12; }
+  .tw21-steps-grid { grid-template-columns: 1fr; }
+}
+
 /* Open UI exported interactive sections */
 .openui-navbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .openui-pill-nav { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--block-border, var(--site-border)); border-radius: 999px; background: var(--block-surface, var(--site-surface)); }
@@ -817,6 +914,25 @@ function buildAppJs(): string {
         if (!wasOpen) item.classList.add("is-open");
       });
     })(faqs[fq]);
+  }
+
+  var stepWraps = document.querySelectorAll("[data-tw21-steps]");
+  for (var sw = 0; sw < stepWraps.length; sw++) {
+    (function (wrap) {
+      var btns = wrap.querySelectorAll("[data-tw21-step-btn]");
+      var panels = wrap.querySelectorAll("[data-tw21-step-panel]");
+      for (var si = 0; si < btns.length; si++) {
+        btns[si].addEventListener("click", function () {
+          var target = this.getAttribute("data-tw21-step-btn");
+          for (var a = 0; a < btns.length; a++) btns[a].classList.remove("is-active");
+          this.classList.add("is-active");
+          for (var b = 0; b < panels.length; b++) {
+            if (panels[b].getAttribute("data-tw21-step-panel") === target) panels[b].classList.add("is-active");
+            else panels[b].classList.remove("is-active");
+          }
+        });
+      }
+    })(stepWraps[sw]);
   }
 
   applyLang(getStoredLang());

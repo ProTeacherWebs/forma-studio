@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -18,6 +18,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { BlockPreviewModal } from "@/components/studio/BlockPreviewModal";
 import { BlockRenderer } from "@/components/studio/BlockRenderer";
 import { CmsView } from "@/components/studio/CmsView";
 import { ContentInspector } from "@/components/studio/ContentInspector";
@@ -43,6 +44,7 @@ import { compileTailwindClassesForHtml } from "@/lib/tailwind-compiler";
 import {
   BLOCK_CATALOG,
   type BlockCatalogGroup,
+  type BlockCatalogItem,
   createBlockFromCatalog,
   createTemplateProject,
   TEMPLATE_META,
@@ -95,6 +97,42 @@ function createBlockFromChrome(cb: CustomChromeBlock): BlockInstance {
 
 const MAX_HISTORY = 40;
 
+const MemoBlockMiniPreview = memo(function MemoBlockMiniPreview({
+  block,
+  lang,
+  palette,
+  categories,
+  items,
+}: {
+  block: BlockInstance;
+  lang: Lang;
+  palette: SiteProject["palette"];
+  categories: CmsCategory[];
+  items: CmsItem[];
+}) {
+  return (
+    <div
+      className="relative h-28 w-full overflow-hidden border-b border-[#272B33]"
+      style={{ backgroundColor: palette.bg }}
+    >
+      <div className="pointer-events-none origin-top-left scale-[0.23] w-[435%]">
+        <BlockRenderer
+          block={block}
+          lang={lang}
+          breakpoint="desktop"
+          palette={palette}
+          categories={categories}
+          items={items}
+          spacingHighlight={null}
+          isSelected={false}
+          readOnly
+          onInlineEdit={() => {}}
+        />
+      </div>
+    </div>
+  );
+});
+
 export function StudioApp() {
   const [lang, setLang] = useState<Lang>("ru");
   const [railMode, setRailMode] = useState<StudioRailMode>("editor");
@@ -110,6 +148,20 @@ export function StudioApp() {
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>("blk-news-hero");
   const [spacingHighlight, setSpacingHighlight] = useState<SpacingHighlight>(null);
   const [catalogGroup, setCatalogGroup] = useState<BlockCatalogGroup>("all");
+  const [catalogSource, setCatalogSource] = useState<"all" | "21st.dev" | "open-ui">("all");
+  const [previewState, setPreviewState] = useState<
+    | { mode: "block"; item: BlockCatalogItem; block: BlockInstance }
+    | { mode: "page" }
+    | null
+  >(null);
+
+  const previewBlocksMap = useMemo(() => {
+    const map: Partial<Record<Exclude<BlockInstance["type"], "chrome">, BlockInstance>> = {};
+    for (const item of BLOCK_CATALOG) {
+      map[item.type] = createBlockFromCatalog(item.type);
+    }
+    return map;
+  }, []);
 
   // Медиабиблиотека
   const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
@@ -683,6 +735,7 @@ export function StudioApp() {
           onUndo={handleUndo}
           onRedo={handleRedo}
           onTranslatePage={() => void handleTranslatePage()}
+          onOpenPreview={() => setPreviewState({ mode: "page" })}
           onOpenExport={() => setIsExportOpen(true)}
         />
 
@@ -970,14 +1023,41 @@ export function StudioApp() {
                 )}
 
                 {leftTab === "blocks" && (
-                  <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between px-0.5">
-                      <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#60A5FA]">
-                        21ar/open-ui · {BLOCK_CATALOG.length}
+                      <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#C7D2FE]">
+                        21st.dev + open-ui · {BLOCK_CATALOG.length}
                       </span>
                       <span className="text-[10px] text-[#6B7280]">
-                        {lang === "ru" ? "Интерактив" : "Interaktiv"}
+                        {lang === "ru" ? "Превью" : "Ko'rish"}
                       </span>
+                    </div>
+
+                    {/* Фильтр источника: Все / 21st.dev / Open UI */}
+                    <div className="grid grid-cols-3 gap-1 rounded-md border border-[#272B33] bg-[#0E0F11] p-0.5">
+                      {(
+                        [
+                          { id: "all", label: lang === "ru" ? "Все" : "Barchasi" },
+                          { id: "21st.dev", label: "21st.dev" },
+                          { id: "open-ui", label: "open-ui" },
+                        ] as const
+                      ).map((src) => (
+                        <button
+                          key={src.id}
+                          type="button"
+                          data-testid={`catalog-source-${src.id === "21st.dev" ? "21st" : src.id === "open-ui" ? "openui" : "all"}`}
+                          onClick={() => setCatalogSource(src.id)}
+                          className={`h-6 rounded text-[10px] font-semibold transition-colors ${
+                            catalogSource === src.id
+                              ? src.id === "21st.dev"
+                                ? "bg-[#6366F1] text-white"
+                                : "bg-[#2563EB] text-white"
+                              : "text-[#9CA3AF] hover:text-white"
+                          }`}
+                        >
+                          {src.label}
+                        </button>
+                      ))}
                     </div>
 
                     <div className="flex flex-wrap gap-1">
@@ -1006,36 +1086,90 @@ export function StudioApp() {
                     </div>
 
                     {BLOCK_CATALOG.filter(
-                      (item) => catalogGroup === "all" || item.group === catalogGroup
-                    ).map((item) => (
-                      <div
-                        key={item.type}
-                        draggable
-                        data-testid={`catalog-add-${item.type}`}
-                        onDragStart={(e) =>
-                          startDrag(e, { kind: "catalog", blockType: item.type })
-                        }
-                        onDragEnd={() => {
-                          setDragPayload(null);
-                          setDropIndex(null);
-                        }}
-                        onClick={() => handleAddBlockAt(item.type)}
-                        className="flex cursor-grab flex-col gap-1.5 rounded-lg border border-[#272B33] bg-[#1E2128] p-3 text-left transition-colors hover:border-[#2563EB] hover:bg-[#232834] active:cursor-grabbing"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-semibold text-[#F3F4F6]">
-                            {item.name[lang]}
-                          </span>
-                          <Plus className="h-3.5 w-3.5 shrink-0 text-[#60A5FA]" />
+                      (item) =>
+                        (catalogSource === "all" || item.source === catalogSource) &&
+                        (catalogGroup === "all" || item.group === catalogGroup)
+                    ).map((item) => {
+                      const previewBlk = previewBlocksMap[item.type];
+                      return (
+                        <div
+                          key={item.type}
+                          draggable
+                          data-testid={`catalog-add-${item.type}`}
+                          onDragStart={(e) =>
+                            startDrag(e, { kind: "catalog", blockType: item.type })
+                          }
+                          onDragEnd={() => {
+                            setDragPayload(null);
+                            setDropIndex(null);
+                          }}
+                          className="flex cursor-grab flex-col overflow-hidden rounded-lg border border-[#272B33] bg-[#1E2128] text-left transition-colors hover:border-[#2563EB] active:cursor-grabbing"
+                        >
+                          {/* Живое мини-превью блока */}
+                          {previewBlk && (
+                            <div className="relative">
+                              <MemoBlockMiniPreview
+                                block={previewBlk}
+                                lang={lang}
+                                palette={project.palette}
+                                categories={project.categories}
+                                items={project.items}
+                              />
+                              <span
+                                className={`font-mono-num absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[9px] font-semibold shadow ${
+                                  item.source === "21st.dev"
+                                    ? "bg-[#4F46E5] text-white"
+                                    : "bg-[#0E0F11]/90 text-[#93C5FD]"
+                                }`}
+                              >
+                                {item.source}
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="flex flex-col gap-2 p-2.5">
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-semibold text-[#F3F4F6]">
+                                {item.name[lang]}
+                              </div>
+                              <div className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#9CA3AF]">
+                                {item.description[lang]}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                data-testid={`catalog-preview-${item.type}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (previewBlk) {
+                                    setPreviewState({
+                                      mode: "block",
+                                      item,
+                                      block: previewBlk,
+                                    });
+                                  }
+                                }}
+                                title={lang === "ru" ? "Предпросмотр блока" : "Blokni ko'rish"}
+                                className="flex h-7 items-center justify-center gap-1 rounded border border-[#343A46] bg-[#16181C] px-2 text-[11px] font-medium text-[#D1D5DB] hover:border-[#2563EB] hover:text-white"
+                              >
+                                <Eye className="h-3 w-3" />
+                                <span>{lang === "ru" ? "Превью" : "Ko'rish"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleAddBlockAt(item.type)}
+                                className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-[#2563EB] px-2 text-[11px] font-semibold text-white hover:bg-[#3B82F6]"
+                              >
+                                <Plus className="h-3 w-3" />
+                                <span>{lang === "ru" ? "На холст" : "Holstga"}</span>
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                        <span className="text-[11px] leading-snug text-[#9CA3AF]">
-                          {item.description[lang]}
-                        </span>
-                        <span className="font-mono-num w-fit rounded border border-[#272B33] bg-[#121418] px-1.5 py-0.5 text-[9px] text-[#60A5FA]">
-                          {item.openUiRef}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 
@@ -1443,6 +1577,21 @@ export function StudioApp() {
         lang={lang}
         project={project}
         onClose={() => setIsExportOpen(false)}
+      />
+
+      <BlockPreviewModal
+        open={previewState !== null}
+        mode={previewState?.mode ?? "page"}
+        lang={lang}
+        palette={project.palette}
+        categories={project.categories}
+        items={project.items}
+        block={previewState?.mode === "block" ? previewState.block : null}
+        catalogItem={previewState?.mode === "block" ? previewState.item : null}
+        pageBlocks={activePage.blocks}
+        pageTitle={activePage.title[lang] || activePage.title.ru}
+        onAddBlock={(type) => handleAddBlockAt(type)}
+        onClose={() => setPreviewState(null)}
       />
 
       {toast && (

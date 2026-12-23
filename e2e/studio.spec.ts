@@ -52,7 +52,16 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
     const beforeCount = await blocksLocator.count();
 
     await page.getByTestId("left-tab-blocks").click();
-    await expect(page.getByTestId("left-panel")).toContainText("21ar/open-ui");
+    await expect(page.getByTestId("left-panel")).toContainText("21st.dev");
+    await page.getByTestId("catalog-source-21st").click();
+    await expect(page.getByTestId("catalog-add-bento")).toBeVisible();
+    await page.getByTestId("catalog-preview-bento").click();
+    await expect(page.getByTestId("block-preview-modal")).toBeVisible();
+    await page.getByTestId("btn-preview-add-block").click();
+    await expect(blocksLocator).toHaveCount(beforeCount + 1);
+
+    await page.getByTestId("left-tab-blocks").click();
+    await page.getByTestId("catalog-source-openui").click();
     await canvasScroll.evaluate((el) => {
       el.scrollTop = 0;
     });
@@ -61,13 +70,18 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
       .dragTo(page.getByTestId("canvas-block-blk-shop-hero"), {
         targetPosition: { x: 100, y: 12 },
       });
-    await expect(blocksLocator).toHaveCount(beforeCount + 1);
+    await expect(blocksLocator).toHaveCount(beforeCount + 2);
 
     await page.getByTestId("btn-undo").click();
-    await expect(blocksLocator).toHaveCount(beforeCount);
+    await expect(blocksLocator).toHaveCount(beforeCount + 1);
 
     await page.getByTestId("btn-redo").click();
-    await expect(blocksLocator).toHaveCount(beforeCount + 1);
+    await expect(blocksLocator).toHaveCount(beforeCount + 2);
+
+    // Проверка предпросмотра всей страницы
+    await page.getByTestId("btn-site-preview").click();
+    await expect(page.getByTestId("block-preview-modal")).toBeVisible();
+    await page.getByTestId("btn-close-preview-modal").click();
 
     // Проверка интерактивных Open UI элементов (FAQ аккордеон и Hero Pill)
     await page.getByTestId("openui-faq-btn-faq-2").click();
