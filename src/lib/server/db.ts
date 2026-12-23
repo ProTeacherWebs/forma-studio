@@ -1,8 +1,11 @@
 import { mkdir, readFile, rename, writeFile } from "fs/promises";
+import os from "os";
 import path from "path";
 import type { CustomChromeBlock } from "@/types/studio";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "forma-studio-data")
+  : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "studio-db.json");
 
 interface StudioDbFile {

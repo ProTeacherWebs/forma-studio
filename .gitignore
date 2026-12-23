@@ -32,3 +32,6 @@ next-env.d.ts
 /public/uploads/*.webp
 /playwright-report
 /test-results
+
+# vercel
+.vercel

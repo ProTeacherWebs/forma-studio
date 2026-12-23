@@ -1,9 +1,12 @@
 import { mkdir, readdir, readFile, stat, unlink } from "fs/promises";
+import os from "os";
 import path from "path";
 import sharp from "sharp";
 import type { MediaAsset } from "@/types/studio";
 
-export const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
+export const UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "forma-studio-uploads")
+  : path.join(process.cwd(), "public", "uploads");
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 export const MAX_IMAGE_DIMENSION = 1600;
 
