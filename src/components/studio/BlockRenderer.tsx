@@ -28,7 +28,17 @@ interface BlockRendererProps {
   items: CmsItem[];
   spacingHighlight: SpacingHighlight;
   isSelected: boolean;
-  onInlineEdit: (field: "eyebrow" | "title" | "subtitle" | "primaryCta" | "secondaryCta" | "footerCopyright" | "footerNote", value: string) => void;
+  onInlineEdit: (
+    field:
+      | "eyebrow"
+      | "title"
+      | "subtitle"
+      | "primaryCta"
+      | "secondaryCta"
+      | "footerCopyright"
+      | "footerNote",
+    value: string
+  ) => void;
   chromeCompiledCss?: string;
   chromeRenderedHtml?: string;
 }
@@ -46,9 +56,24 @@ export function BlockRenderer({
   chromeCompiledCss,
   chromeRenderedHtml,
 }: BlockRendererProps) {
+  // Интерактивное состояние Open UI паттернов
+  const [activeNavIdx, setActiveNavIdx] = useState(0);
+  const [heroPillIdx, setHeroPillIdx] = useState(0);
+  const [featuresView, setFeaturesView] = useState<"stack" | "grid">("stack");
+  const [stackIdx, setStackIdx] = useState(0);
+  const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const [comparePct, setComparePct] = useState(50);
   const [activeFeedCat, setActiveFeedCat] = useState<string>(
     block.content.feedCategoryFilter || "all"
   );
+  const [quickViewItemId, setQuickViewItemId] = useState<string | null>(null);
+  const [activeStatIdx, setActiveStatIdx] = useState(0);
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
+  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(
+    block.content.faqs?.[0]?.id ?? null
+  );
+  const [ctaOpen, setCtaOpen] = useState(false);
 
   const s = resolveBlockStyle(block.design, breakpoint);
   const colors = resolveThemeColors(s, palette);
@@ -103,6 +128,7 @@ export function BlockRenderer({
     fontSize: `${s.bodySize}px`,
     lineHeight: s.lineHeight,
     position: "relative",
+    overflow: "hidden",
     transition: "padding 0.08s ease, width 0.08s ease, border-radius 0.12s ease",
   };
 
@@ -129,7 +155,14 @@ export function BlockRenderer({
         : "justify-start";
 
   const renderEditable = (
-    field: "eyebrow" | "title" | "subtitle" | "primaryCta" | "secondaryCta" | "footerCopyright" | "footerNote",
+    field:
+      | "eyebrow"
+      | "title"
+      | "subtitle"
+      | "primaryCta"
+      | "secondaryCta"
+      | "footerCopyright"
+      | "footerNote",
     value: string,
     Tag: "div" | "h1" | "h2" | "p" | "span",
     className: string,
@@ -168,6 +201,29 @@ export function BlockRenderer({
     "repeating-linear-gradient(-45deg, rgba(249,115,22,0.28) 0px, rgba(249,115,22,0.28) 5px, rgba(249,115,22,0.08) 5px, rgba(249,115,22,0.08) 10px)";
   const paddingHatch =
     "repeating-linear-gradient(-45deg, rgba(16,185,129,0.26) 0px, rgba(16,185,129,0.26) 5px, rgba(16,185,129,0.07) 5px, rgba(16,185,129,0.07) 10px)";
+
+  // Вспомогательные данные для Open UI блоков
+  const heroPills = block.content.heroPills ?? [];
+  const activeHeroPill =
+    heroPills.length > 0 ? heroPills[heroPillIdx % heroPills.length] : null;
+  const featureItems = block.content.items ?? [];
+  const tabItems = block.content.tabs ?? [];
+  const activeTab = tabItems.length > 0 ? tabItems[activeTabIdx % tabItems.length] : null;
+  const quickViewItem = quickViewItemId
+    ? items.find((it) => it.id === quickViewItemId) ?? null
+    : null;
+  const testimonials = block.content.testimonials ?? [];
+  const statItems = block.content.stats ?? [];
+
+  const applyYearlyDiscount = (rawPrice: string): string => {
+    if (billingPeriod === "monthly") return rawPrice;
+    const digits = rawPrice.replace(/\s+/g, "").match(/\d+/);
+    if (!digits) return rawPrice;
+    const num = Number(digits[0]);
+    if (!Number.isFinite(num) || num <= 0) return rawPrice;
+    const discounted = Math.round((num * 0.8) / 1000) * 1000;
+    return `${formatUzs(discounted)}`;
+  };
 
   return (
     <div
@@ -234,6 +290,24 @@ export function BlockRenderer({
       )}
 
       <section data-block-id={block.id} data-block-type={block.type} style={sectionStyle}>
+        {/* Mintlify 078 — фоновая телеметрия для Hero */}
+        {block.type === "hero" && (
+          <div aria-hidden className="openui-telemetry-stream">
+            <div className="openui-telemetry-track">
+              {Array.from({ length: 24 }).map((_, i) => (
+                <span
+                  key={i}
+                  style={{
+                    height: i % 3 === 0 ? "18px" : "6px",
+                    backgroundColor: colors.accent,
+                  }}
+                  className="block w-[2px] rounded-full opacity-55"
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Изумрудный DevTools Padding Overlay (все 4 стороны + Content Box) */}
         {showPaddingOverlay && (
           <div
@@ -299,7 +373,6 @@ export function BlockRenderer({
                 </span>
               )}
             </div>
-            {/* Content Box рамка */}
             <div
               className="absolute z-20 border border-dashed border-[#3B82F6]/80"
               style={{
@@ -369,6 +442,61 @@ export function BlockRenderer({
               </span>
             </div>
           )}
+
+          {/* 1. NAVBAR (open-ui · 051/023 — Aave Pill + Pool Sticky) */}
+          {block.type === "navbar" && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {renderEditable(
+                "title",
+                txt(block.content.title),
+                "span",
+                "text-base font-extrabold tracking-tight",
+                { fontFamily: headingFont }
+              )}
+
+              <nav
+                className="flex flex-wrap items-center gap-1 rounded-full border p-1"
+                style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+              >
+                {(block.content.navLinks ?? []).map((lnk, idx) => {
+                  const active = idx === activeNavIdx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveNavIdx(idx)}
+                      style={{
+                        backgroundColor: active ? colors.accent : "transparent",
+                        color: active ? palette.accentText : colors.muted,
+                        borderRadius: "9999px",
+                      }}
+                      className="px-3 py-1 text-xs font-semibold transition-all duration-200"
+                    >
+                      {txt(lnk.label)}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {block.content.primaryCta && (
+                <span
+                  style={{
+                    backgroundColor: colors.accent,
+                    color: palette.accentText,
+                    borderRadius: btnRadius,
+                  }}
+                  className="inline-flex items-center px-4 py-1.5 text-xs font-semibold"
+                >
+                  {renderEditable("primaryCta", txt(block.content.primaryCta), "span", "")}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* 2. HERO (open-ui · 093/078 — Graphical Pill Tap + Mintlify Telemetry) */}
           {block.type === "hero" && (
             <DevToolsGapGrid
               showGap={showGapOverlay}
@@ -397,21 +525,34 @@ export function BlockRenderer({
                     "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
                     { color: colors.accent }
                   )}
-                {renderEditable(
-                  "title",
-                  txt(block.content.title),
-                  "h1",
-                  "m-0",
-                  headingStyle
-                )}
-                {block.content.subtitle &&
-                  renderEditable(
-                    "subtitle",
-                    txt(block.content.subtitle),
-                    "p",
-                    "m-0 max-w-2xl",
-                    { color: colors.muted }
+                <div className="flex flex-col gap-2.5">
+                  {renderEditable("title", txt(block.content.title), "h1", "m-0", headingStyle)}
+                  {activeHeroPill && (
+                    <button
+                      type="button"
+                      data-testid="openui-hero-pill"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHeroPillIdx((i) => (i + 1) % heroPills.length);
+                      }}
+                      title={lang === "ru" ? "Нажмите, чтобы переключить акцент" : "Aksentni almashtirish uchun bosing"}
+                      style={{
+                        borderColor: colors.accent,
+                        backgroundColor: `${colors.accent}18`,
+                        color: colors.accent,
+                        fontFamily: headingFont,
+                      }}
+                      className="inline-flex w-fit items-center gap-2 rounded-full border px-4 py-1 text-base font-bold transition-transform active:scale-95"
+                    >
+                      <span>{txt(activeHeroPill)}</span>
+                      <span className="font-mono-num text-[11px] opacity-70">↻</span>
+                    </button>
                   )}
+                </div>
+                {block.content.subtitle &&
+                  renderEditable("subtitle", txt(block.content.subtitle), "p", "m-0 max-w-2xl", {
+                    color: colors.muted,
+                  })}
                 <div className={`mt-2 flex flex-wrap gap-3 ${justifyBtnsClass}`}>
                   {block.content.primaryCta && (
                     <span
@@ -464,7 +605,172 @@ export function BlockRenderer({
             </DevToolsGapGrid>
           )}
 
+          {/* 3. FEATURES (open-ui · 045 — Interface Craft Card Stack + Grid) */}
           {block.type === "features" && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className={`flex flex-col gap-2 ${alignItemsClass}`}>
+                  {block.content.eyebrow &&
+                    renderEditable(
+                      "eyebrow",
+                      txt(block.content.eyebrow),
+                      "div",
+                      "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                      { color: colors.accent }
+                    )}
+                  {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                </div>
+                <div
+                  className="inline-flex rounded-full border p-0.5 text-[11px] font-semibold"
+                  style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {(["stack", "grid"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setFeaturesView(mode)}
+                      style={{
+                        backgroundColor: featuresView === mode ? colors.accent : "transparent",
+                        color: featuresView === mode ? palette.accentText : colors.muted,
+                        borderRadius: "9999px",
+                      }}
+                      className="px-3 py-1 transition-colors"
+                    >
+                      {mode === "stack"
+                        ? lang === "ru"
+                          ? "Колода"
+                          : "Koloda"
+                        : lang === "ru"
+                          ? "Сетка"
+                          : "Tarmoq"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {featuresView === "stack" && featureItems.length > 0 && breakpoint !== "mobile" ? (
+                <DevToolsGapGrid
+                  showGap={showGapOverlay}
+                  gapPx={s.gap}
+                  className="grid grid-cols-12 items-center"
+                  style={{ gap: `${s.gap}px` }}
+                >
+                  <div
+                    className="relative col-span-6 h-56 select-none"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setStackIdx((i) => (i + 1) % featureItems.length);
+                    }}
+                  >
+                    {featureItems.map((item, idx) => {
+                      const offset = (idx - stackIdx + featureItems.length) % featureItems.length;
+                      const isFront = offset === 0;
+                      const rotate = offset === 0 ? 0 : offset === 1 ? 3 : -3;
+                      const translateY = offset * 10;
+                      const scale = Math.max(0.9, 1 - offset * 0.045);
+                      return (
+                        <div
+                          key={item.id}
+                          style={{
+                            backgroundColor: isFront ? colors.surface : colors.border,
+                            borderColor: isFront ? colors.accent : colors.border,
+                            borderRadius: cardRadius,
+                            transform: `translateY(${translateY}px) scale(${scale}) rotate(${rotate}deg)`,
+                            zIndex: featureItems.length - offset,
+                            opacity: Math.max(0.45, 1 - offset * 0.25),
+                          }}
+                          className="absolute inset-x-0 top-0 flex h-44 cursor-pointer flex-col justify-between border p-6 text-left shadow-lg transition-all duration-300"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span
+                              className="font-mono-num text-[11px] font-semibold uppercase tracking-wider"
+                              style={{ color: colors.accent }}
+                            >
+                              {txt(item.tag)}
+                            </span>
+                            <span className="font-mono-num text-[10px]" style={{ color: colors.muted }}>
+                              {idx + 1}/{featureItems.length}
+                            </span>
+                          </div>
+                          <div>
+                            <h3 className="m-0 text-xl font-bold" style={{ fontFamily: headingFont }}>
+                              {txt(item.title)}
+                            </h3>
+                            <p className="m-0 mt-1.5 text-sm" style={{ color: colors.muted }}>
+                              {txt(item.description)}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="col-span-6 flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
+                    {featureItems.map((item, idx) => {
+                      const active = idx === stackIdx % featureItems.length;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setStackIdx(idx)}
+                          style={{
+                            borderColor: active ? colors.accent : colors.border,
+                            backgroundColor: active ? `${colors.accent}12` : colors.surface,
+                            borderRadius: cardRadius,
+                          }}
+                          className="flex flex-col gap-0.5 border p-3.5 text-left transition-colors"
+                        >
+                          <span className="font-mono-num text-[10px] font-semibold" style={{ color: colors.accent }}>
+                            {txt(item.tag)}
+                          </span>
+                          <span className="text-sm font-bold">{txt(item.title)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </DevToolsGapGrid>
+              ) : (
+                <DevToolsGapGrid
+                  showGap={showGapOverlay}
+                  gapPx={s.gap}
+                  className="grid"
+                  style={{
+                    gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
+                    gap: `${s.gap}px`,
+                  }}
+                >
+                  {featureItems.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                        borderRadius: cardRadius,
+                      }}
+                      className="flex flex-col gap-2.5 border p-5 text-left"
+                    >
+                      <span
+                        className="font-mono-num text-[11px] font-semibold uppercase tracking-wider"
+                        style={{ color: colors.accent }}
+                      >
+                        {txt(item.tag)}
+                      </span>
+                      <h3 className="m-0 text-lg font-bold" style={{ fontFamily: headingFont }}>
+                        {txt(item.title)}
+                      </h3>
+                      <p className="m-0 text-sm" style={{ color: colors.muted }}>
+                        {txt(item.description)}
+                      </p>
+                    </div>
+                  ))}
+                </DevToolsGapGrid>
+              )}
+            </div>
+          )}
+
+          {/* 4. TABS (open-ui · 067/051 — Ferrari Luce Multigraph + Aave Pill) */}
+          {block.type === "tabs" && activeTab && (
             <div className="flex flex-col gap-6">
               <div className={`flex flex-col gap-2 ${alignItemsClass}`}>
                 {block.content.eyebrow &&
@@ -477,46 +783,214 @@ export function BlockRenderer({
                   )}
                 {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
               </div>
+
+              <div
+                className="inline-flex w-fit flex-wrap gap-1 rounded-full border p-1"
+                style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {tabItems.map((tb, idx) => {
+                  const active = idx === activeTabIdx % tabItems.length;
+                  return (
+                    <button
+                      key={tb.id}
+                      type="button"
+                      data-testid={`openui-tab-${idx}`}
+                      onClick={() => setActiveTabIdx(idx)}
+                      style={{
+                        backgroundColor: active ? colors.accent : "transparent",
+                        color: active ? palette.accentText : colors.muted,
+                        borderRadius: "9999px",
+                      }}
+                      className="px-4 py-1.5 text-xs font-semibold transition-all duration-200"
+                    >
+                      {txt(tb.label)}
+                    </button>
+                  );
+                })}
+              </div>
+
               <DevToolsGapGrid
                 showGap={showGapOverlay}
                 gapPx={s.gap}
-                className="grid"
+                className={`grid items-center border p-6 text-left ${
+                  breakpoint === "mobile" ? "grid-cols-1" : "grid-cols-12"
+                }`}
                 style={{
-                  gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
                   gap: `${s.gap}px`,
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  borderRadius: cardRadius,
                 }}
               >
-                {(block.content.items ?? []).map((item) => (
-                  <div
-                    key={item.id}
-                    style={{
-                      backgroundColor: colors.surface,
-                      borderColor: colors.border,
-                      borderRadius: cardRadius,
-                    }}
-                    className="flex flex-col gap-2.5 border p-5 text-left"
+                <div className={breakpoint === "mobile" ? "flex flex-col gap-2" : "col-span-8 flex flex-col gap-2"}>
+                  <span
+                    className="font-mono-num text-[11px] font-semibold uppercase tracking-wider"
+                    style={{ color: colors.accent }}
                   >
-                    <span
-                      className="font-mono-num text-[11px] font-semibold uppercase tracking-wider"
-                      style={{ color: colors.accent }}
-                    >
-                      {txt(item.tag)}
-                    </span>
-                    <h3
-                      className="m-0 text-lg font-bold"
-                      style={{ fontFamily: headingFont }}
-                    >
-                      {txt(item.title)}
-                    </h3>
-                    <p className="m-0 text-sm" style={{ color: colors.muted }}>
-                      {txt(item.description)}
-                    </p>
+                    {txt(activeTab.badge)}
+                  </span>
+                  <h3 className="m-0 text-2xl font-bold" style={{ fontFamily: headingFont }}>
+                    {txt(activeTab.heading)}
+                  </h3>
+                  <p className="m-0 text-sm leading-relaxed" style={{ color: colors.muted }}>
+                    {txt(activeTab.body)}
+                  </p>
+                </div>
+                <div
+                  className={
+                    breakpoint === "mobile"
+                      ? "rounded-lg border p-4"
+                      : "col-span-4 flex flex-col items-start justify-center rounded-lg border p-5"
+                  }
+                  style={{ borderColor: colors.border, backgroundColor: `${colors.accent}0F` }}
+                >
+                  <div className="font-mono-num text-4xl font-bold" style={{ color: colors.accent }}>
+                    {txt(activeTab.metricValue)}
                   </div>
-                ))}
+                  <div className="mt-1 text-xs font-medium" style={{ color: colors.muted }}>
+                    {txt(activeTab.metricLabel)}
+                  </div>
+                </div>
               </DevToolsGapGrid>
             </div>
           )}
 
+          {/* 5. COMPARE (open-ui · 018 — Dub Slide to Compare) */}
+          {block.type === "compare" && block.content.compare && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
+                  {block.content.eyebrow &&
+                    renderEditable(
+                      "eyebrow",
+                      txt(block.content.eyebrow),
+                      "div",
+                      "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                      { color: colors.accent }
+                    )}
+                  {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                </div>
+                <div
+                  className="inline-flex rounded-full border p-1 text-xs font-semibold"
+                  style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setComparePct(85)}
+                    style={{
+                      backgroundColor: comparePct > 60 ? colors.accent : "transparent",
+                      color: comparePct > 60 ? palette.accentText : colors.muted,
+                      borderRadius: "9999px",
+                    }}
+                    className="px-3 py-1 transition-colors"
+                  >
+                    {txt(block.content.compare.leftLabel)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setComparePct(15)}
+                    style={{
+                      backgroundColor: comparePct < 40 ? colors.accent : "transparent",
+                      color: comparePct < 40 ? palette.accentText : colors.muted,
+                      borderRadius: "9999px",
+                    }}
+                    className="px-3 py-1 transition-colors"
+                  >
+                    {txt(block.content.compare.rightLabel)}
+                  </button>
+                </div>
+              </div>
+
+              <div
+                className="relative overflow-hidden border text-left"
+                style={{
+                  borderColor: colors.border,
+                  borderRadius: cardRadius,
+                  minHeight: "230px",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Правый слой (Новый подход / После) */}
+                <div
+                  className="flex h-full min-h-[230px] flex-col justify-center gap-3 p-6 md:p-8"
+                  style={{ backgroundColor: colors.surface }}
+                >
+                  <span
+                    className="font-mono-num w-fit rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase"
+                    style={{ backgroundColor: `${colors.accent}20`, color: colors.accent }}
+                  >
+                    {txt(block.content.compare.rightLabel)}
+                  </span>
+                  <h3 className="m-0 text-xl font-bold" style={{ fontFamily: headingFont }}>
+                    {txt(block.content.compare.rightTitle)}
+                  </h3>
+                  <ul className="m-0 flex flex-col gap-2 list-none p-0 text-sm">
+                    {block.content.compare.rightPoints.map((pt, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <span style={{ color: colors.accent }}>✓</span>
+                        <span>{txt(pt)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Левый слой (Старый подход / До) с clip-path */}
+                <div
+                  className="absolute inset-0 flex flex-col justify-center gap-3 p-6 md:p-8"
+                  style={{
+                    backgroundColor: "#14161B",
+                    color: "#F3F4F6",
+                    clipPath: `inset(0 ${100 - comparePct}% 0 0)`,
+                  }}
+                >
+                  <span className="font-mono-num w-fit rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase text-white">
+                    {txt(block.content.compare.leftLabel)}
+                  </span>
+                  <h3 className="m-0 text-xl font-bold text-white" style={{ fontFamily: headingFont }}>
+                    {txt(block.content.compare.leftTitle)}
+                  </h3>
+                  <ul className="m-0 flex flex-col gap-2 list-none p-0 text-sm text-[#D1D5DB]">
+                    {block.content.compare.leftPoints.map((pt, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <span className="text-[#9CA3AF]">—</span>
+                        <span>{txt(pt)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Вертикальный разделитель и ручка */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 z-20 flex items-center"
+                  style={{ left: `${comparePct}%`, transform: "translateX(-50%)" }}
+                >
+                  <span className="h-full w-[2px]" style={{ backgroundColor: colors.accent }} />
+                  <span
+                    style={{ backgroundColor: colors.accent, color: palette.accentText }}
+                    className="font-mono-num absolute flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shadow-lg"
+                  >
+                    ⇄
+                  </span>
+                </div>
+
+                <input
+                  type="range"
+                  data-testid="openui-compare-slider"
+                  aria-label="Compare slider"
+                  min={5}
+                  max={95}
+                  value={comparePct}
+                  onChange={(e) => setComparePct(Number(e.target.value))}
+                  className="absolute inset-0 z-30 h-full w-full cursor-ew-resize opacity-0"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* 6. FEED (open-ui · 069 — Avara Focus Cards & Info Sheet) */}
           {block.type === "feed" && (
             <div className="flex flex-col gap-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
@@ -536,7 +1010,6 @@ export function BlockRenderer({
                     })}
                 </div>
 
-                {/* Живые фильтры категорий */}
                 <div className="flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
@@ -593,17 +1066,17 @@ export function BlockRenderer({
                         key={item.id}
                         style={{
                           backgroundColor: colors.surface,
-                          borderColor: colors.border,
+                          borderColor: quickViewItemId === item.id ? colors.accent : colors.border,
                           borderRadius: cardRadius,
                         }}
-                        className="flex flex-col overflow-hidden border text-left"
+                        className="group flex flex-col overflow-hidden border text-left transition-transform duration-200 hover:-translate-y-0.5"
                       >
                         {item.imageUrl && (
                           <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/5">
                             <img
                               src={item.imageUrl}
                               alt={txt(item.title)}
-                              className="h-full w-full object-cover"
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                             />
                             {txt(item.badge) && (
                               <span
@@ -631,16 +1104,17 @@ export function BlockRenderer({
                               {item.publishedAt}
                             </span>
                           </div>
-                          <h3
-                            className="m-0 text-base font-bold leading-snug"
-                            style={{ fontFamily: headingFont }}
-                          >
+                          <h3 className="m-0 text-base font-bold leading-snug" style={{ fontFamily: headingFont }}>
                             {txt(item.title)}
                           </h3>
                           <p className="m-0 flex-1 text-sm" style={{ color: colors.muted }}>
                             {txt(item.excerpt)}
                           </p>
-                          <div className="mt-2 flex items-center justify-between pt-2 border-t" style={{ borderColor: colors.border }}>
+                          <div
+                            className="mt-2 flex items-center justify-between pt-2 border-t"
+                            style={{ borderColor: colors.border }}
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             {item.kind === "product" ? (
                               <span className="font-mono-num text-sm font-bold" style={{ color: colors.text }}>
                                 {formatUzs(item.priceUzs)}
@@ -650,36 +1124,95 @@ export function BlockRenderer({
                                 {t(lang, "readMore")} →
                               </span>
                             )}
-                            {item.kind === "product" && (
-                              <span
-                                style={{
-                                  backgroundColor: colors.accent,
-                                  color: palette.accentText,
-                                  borderRadius: btnRadius,
-                                }}
-                                className="px-3 py-1 text-xs font-semibold"
-                              >
-                                {t(lang, "buyAction")}
-                              </span>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setQuickViewItemId(quickViewItemId === item.id ? null : item.id)
+                              }
+                              style={{
+                                backgroundColor: quickViewItemId === item.id ? colors.accent : "transparent",
+                                color: quickViewItemId === item.id ? palette.accentText : colors.accent,
+                                borderColor: colors.accent,
+                                borderRadius: btnRadius,
+                              }}
+                              className="border px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                            >
+                              {lang === "ru" ? "Обзор" : "Ko'rish"}
+                            </button>
                           </div>
                         </div>
                       </article>
                     );
                   })}
               </DevToolsGapGrid>
+
+              {/* Avara 069 — раскрывающаяся карточка деталей */}
+              {quickViewItem && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderColor: colors.accent,
+                    borderRadius: cardRadius,
+                  }}
+                  className="flex flex-col gap-3 border p-5 text-left shadow-lg sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex flex-col gap-1">
+                    <span className="font-mono-num text-[10px] font-bold uppercase" style={{ color: colors.accent }}>
+                      {txt(quickViewItem.badge) || "DETAIL SHEET"}
+                    </span>
+                    <h4 className="m-0 text-lg font-bold" style={{ fontFamily: headingFont }}>
+                      {txt(quickViewItem.title)}
+                    </h4>
+                    <p className="m-0 max-w-2xl text-sm" style={{ color: colors.muted }}>
+                      {txt(quickViewItem.body) || txt(quickViewItem.excerpt)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {quickViewItem.kind === "product" && (
+                      <span className="font-mono-num text-base font-bold">
+                        {formatUzs(quickViewItem.priceUzs)}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setQuickViewItemId(null)}
+                      style={{ borderColor: colors.border, borderRadius: btnRadius }}
+                      className="border px-3 py-1.5 text-xs font-semibold"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
+          {/* 7. STATS (open-ui · 035 — Cursor Timeline & Metrics) */}
           {block.type === "stats" && (
             <div className="flex flex-col gap-6">
               <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
                 {block.content.eyebrow &&
-                  renderEditable("eyebrow", txt(block.content.eyebrow), "div", "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]", {
-                    color: colors.accent,
-                  })}
+                  renderEditable(
+                    "eyebrow",
+                    txt(block.content.eyebrow),
+                    "div",
+                    "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                    { color: colors.accent }
+                  )}
                 {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
               </div>
+
+              <div className="h-1 w-full overflow-hidden rounded-full" style={{ backgroundColor: colors.border }}>
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    backgroundColor: colors.accent,
+                    width: `${statItems.length > 0 ? ((activeStatIdx + 1) / statItems.length) * 100 : 100}%`,
+                  }}
+                />
+              </div>
+
               <DevToolsGapGrid
                 showGap={showGapOverlay}
                 gapPx={s.gap}
@@ -689,41 +1222,85 @@ export function BlockRenderer({
                   gap: `${s.gap}px`,
                 }}
               >
-                {(block.content.stats ?? []).map((st) => (
-                  <div
-                    key={st.id}
-                    style={{
-                      backgroundColor: colors.surface,
-                      borderColor: colors.border,
-                      borderRadius: cardRadius,
-                    }}
-                    className="flex flex-col gap-1 border p-5 text-left"
-                  >
-                    <div
-                      className="font-mono-num text-3xl font-bold"
-                      style={{ color: colors.accent }}
+                {statItems.map((st, idx) => {
+                  const active = idx === activeStatIdx;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveStatIdx(idx);
+                      }}
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderColor: active ? colors.accent : colors.border,
+                        borderRadius: cardRadius,
+                      }}
+                      className="flex flex-col gap-1 border p-5 text-left transition-all"
                     >
-                      {txt(st.value)}
-                    </div>
-                    <div className="text-sm font-bold">{txt(st.label)}</div>
-                    <div className="text-xs" style={{ color: colors.muted }}>
-                      {txt(st.note)}
-                    </div>
-                  </div>
-                ))}
+                      <span className="font-mono-num text-[10px]" style={{ color: colors.muted }}>
+                        0{idx + 1}
+                      </span>
+                      <div className="font-mono-num text-3xl font-bold" style={{ color: colors.accent }}>
+                        {txt(st.value)}
+                      </div>
+                      <div className="text-sm font-bold">{txt(st.label)}</div>
+                      <div className="text-xs" style={{ color: colors.muted }}>
+                        {txt(st.note)}
+                      </div>
+                    </button>
+                  );
+                })}
               </DevToolsGapGrid>
             </div>
           )}
 
+          {/* 8. PRICING (open-ui · 051 — Aave Billing Switch & Plans) */}
           {block.type === "pricing" && (
             <div className="flex flex-col gap-6">
-              <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
-                {block.content.eyebrow &&
-                  renderEditable("eyebrow", txt(block.content.eyebrow), "div", "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]", {
-                    color: colors.accent,
-                  })}
-                {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
+                  {block.content.eyebrow &&
+                    renderEditable(
+                      "eyebrow",
+                      txt(block.content.eyebrow),
+                      "div",
+                      "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                      { color: colors.accent }
+                    )}
+                  {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                </div>
+
+                <div
+                  className="inline-flex rounded-full border p-1 text-xs font-semibold"
+                  style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {(["monthly", "yearly"] as const).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setBillingPeriod(p)}
+                      style={{
+                        backgroundColor: billingPeriod === p ? colors.accent : "transparent",
+                        color: billingPeriod === p ? palette.accentText : colors.muted,
+                        borderRadius: "9999px",
+                      }}
+                      className="px-3 py-1 transition-colors"
+                    >
+                      {p === "monthly"
+                        ? lang === "ru"
+                          ? "База"
+                          : "Oylik"
+                        : lang === "ru"
+                          ? "Год −20%"
+                          : "Yillik −20%"}
+                    </button>
+                  ))}
+                </div>
               </div>
+
               <DevToolsGapGrid
                 showGap={showGapOverlay}
                 gapPx={s.gap}
@@ -752,7 +1329,7 @@ export function BlockRenderer({
                       </span>
                     </div>
                     <div className="font-mono-num text-2xl font-bold" style={{ color: colors.text }}>
-                      {txt(tier.price)}
+                      {applyYearlyDiscount(txt(tier.price))}
                     </div>
                     <p className="m-0 text-sm" style={{ color: colors.muted }}>
                       {txt(tier.description)}
@@ -782,15 +1359,50 @@ export function BlockRenderer({
             </div>
           )}
 
+          {/* 9. TESTIMONIALS (open-ui · 053 — Stripe Sessions 3D Tilt Carousel) */}
           {block.type === "testimonials" && (
             <div className="flex flex-col gap-6">
-              <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
-                {block.content.eyebrow &&
-                  renderEditable("eyebrow", txt(block.content.eyebrow), "div", "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]", {
-                    color: colors.accent,
-                  })}
-                {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
+                  {block.content.eyebrow &&
+                    renderEditable(
+                      "eyebrow",
+                      txt(block.content.eyebrow),
+                      "div",
+                      "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                      { color: colors.accent }
+                    )}
+                  {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                </div>
+
+                {testimonials.length > 1 && (
+                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveTestimonialIdx(
+                          (i) => (i - 1 + testimonials.length) % testimonials.length
+                        )
+                      }
+                      style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border text-sm font-bold"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveTestimonialIdx((i) => (i + 1) % testimonials.length)
+                      }
+                      style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border text-sm font-bold"
+                    >
+                      →
+                    </button>
+                  </div>
+                )}
               </div>
+
               <DevToolsGapGrid
                 showGap={showGapOverlay}
                 gapPx={s.gap}
@@ -800,76 +1412,171 @@ export function BlockRenderer({
                   gap: `${s.gap}px`,
                 }}
               >
-                {(block.content.testimonials ?? []).map((tm) => (
-                  <blockquote
-                    key={tm.id}
-                    style={{
-                      backgroundColor: colors.surface,
-                      borderColor: colors.border,
-                      borderRadius: cardRadius,
-                    }}
-                    className="m-0 flex flex-col justify-between gap-4 border p-6 text-left"
-                  >
-                    <p className="m-0 text-base leading-relaxed">«{txt(tm.quote)}»</p>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-bold">{txt(tm.author)}</span>
-                      <span className="text-xs" style={{ color: colors.muted }}>
-                        {txt(tm.role)} · {txt(tm.company)}
-                      </span>
-                    </div>
-                  </blockquote>
-                ))}
+                {testimonials.map((tm, idx) => {
+                  const focused = idx === activeTestimonialIdx % testimonials.length;
+                  return (
+                    <blockquote
+                      key={tm.id}
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderColor: focused ? colors.accent : colors.border,
+                        borderRadius: cardRadius,
+                      }}
+                      className="openui-tilt-card m-0 flex flex-col justify-between gap-4 border p-6 text-left shadow-sm"
+                    >
+                      <p className="m-0 text-base leading-relaxed">«{txt(tm.quote)}»</p>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold">{txt(tm.author)}</span>
+                        <span className="text-xs" style={{ color: colors.muted }}>
+                          {txt(tm.role)} · {txt(tm.company)}
+                        </span>
+                      </div>
+                    </blockquote>
+                  );
+                })}
               </DevToolsGapGrid>
             </div>
           )}
 
-          {block.type === "cta" && (
-            <div className={`flex flex-col gap-4 ${alignItemsClass}`}>
-              {block.content.eyebrow &&
-                renderEditable("eyebrow", txt(block.content.eyebrow), "div", "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]", {
-                  color: colors.accent,
+          {/* 10. FAQ (open-ui · 004 — Skiper UI Accordion) */}
+          {block.type === "faq" && (
+            <div className="flex flex-col gap-6">
+              <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
+                {block.content.eyebrow &&
+                  renderEditable(
+                    "eyebrow",
+                    txt(block.content.eyebrow),
+                    "div",
+                    "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                    { color: colors.accent }
+                  )}
+                {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+              </div>
+
+              <div className="flex flex-col gap-2.5 text-left" onClick={(e) => e.stopPropagation()}>
+                {(block.content.faqs ?? []).map((fq) => {
+                  const isOpen = openFaqId === fq.id;
+                  return (
+                    <div
+                      key={fq.id}
+                      data-testid={`openui-faq-item-${fq.id}`}
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderColor: isOpen ? colors.accent : colors.border,
+                        borderRadius: cardRadius,
+                      }}
+                      className="overflow-hidden border transition-colors"
+                    >
+                      <button
+                        type="button"
+                        data-testid={`openui-faq-btn-${fq.id}`}
+                        onClick={() => setOpenFaqId(isOpen ? null : fq.id)}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold"
+                      >
+                        <span style={{ fontFamily: headingFont }}>{txt(fq.question)}</span>
+                        <span
+                          style={{
+                            color: colors.accent,
+                            transform: isOpen ? "rotate(45deg)" : "rotate(0deg)",
+                          }}
+                          className="shrink-0 text-xl font-normal leading-none transition-transform duration-200"
+                        >
+                          +
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <div
+                          className="px-5 pb-4 text-sm leading-relaxed"
+                          style={{ color: colors.muted }}
+                        >
+                          {txt(fq.answer)}
+                        </div>
+                      )}
+                    </div>
+                  );
                 })}
-              {renderEditable("title", txt(block.content.title), "h2", "m-0 max-w-3xl", headingStyle)}
-              {block.content.subtitle &&
-                renderEditable("subtitle", txt(block.content.subtitle), "p", "m-0 max-w-2xl", {
-                  color: colors.muted,
-                })}
-              {block.content.primaryCta && (
-                <div className={`mt-2 flex ${justifyBtnsClass}`}>
-                  <span
-                    style={{
-                      backgroundColor: colors.accent,
-                      color: palette.accentText,
-                      borderRadius: btnRadius,
-                    }}
-                    className="inline-flex items-center px-6 py-3 text-sm font-semibold"
-                  >
-                    {renderEditable("primaryCta", txt(block.content.primaryCta), "span", "")}
-                  </span>
-                </div>
-              )}
+              </div>
             </div>
           )}
 
-          {block.type === "footer" && (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-left">
-              <div className="flex flex-col gap-1">
-                {renderEditable("footerCopyright", txt(block.content.footerCopyright), "div", "text-sm font-semibold")}
-                {block.content.footerNote &&
-                  renderEditable("footerNote", txt(block.content.footerNote), "div", "text-xs", {
+          {/* 11. CTA (open-ui · 087 — X Money 3D Card Reveal) */}
+          {block.type === "cta" && (
+            <div
+              className={`openui-envelope-stage flex flex-col gap-4 ${alignItemsClass}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setCtaOpen((prev) => !prev);
+              }}
+            >
+              <div
+                data-open={ctaOpen ? "true" : "false"}
+                style={{
+                  borderColor: colors.border,
+                  borderRadius: cardRadius,
+                  backgroundColor: colors.surface,
+                }}
+                className="openui-envelope-card mx-auto flex w-full max-w-2xl flex-col gap-3 border p-8 shadow-xl"
+              >
+                {block.content.eyebrow &&
+                  renderEditable(
+                    "eyebrow",
+                    txt(block.content.eyebrow),
+                    "div",
+                    "font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em]",
+                    { color: colors.accent }
+                  )}
+                {renderEditable("title", txt(block.content.title), "h2", "m-0", headingStyle)}
+                {block.content.subtitle &&
+                  renderEditable("subtitle", txt(block.content.subtitle), "p", "m-0", {
                     color: colors.muted,
                   })}
-              </div>
-              <div className="flex flex-wrap gap-4 text-xs font-medium">
-                {(block.content.footerLinks ?? []).map((lnk, i) => (
-                  <span key={i} style={{ color: colors.muted }}>
-                    {txt(lnk.label)}
-                  </span>
-                ))}
+                {block.content.primaryCta && (
+                  <div className={`mt-2 flex ${justifyBtnsClass}`}>
+                    <span
+                      style={{
+                        backgroundColor: colors.accent,
+                        color: palette.accentText,
+                        borderRadius: btnRadius,
+                      }}
+                      className="inline-flex items-center px-6 py-3 text-sm font-semibold"
+                    >
+                      {renderEditable("primaryCta", txt(block.content.primaryCta), "span", "")}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
+          {/* 12. FOOTER (open-ui · 081 — Dia Mesh Gradient Signature Footer) */}
+          {block.type === "footer" && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-left">
+                <div className="flex flex-col gap-1">
+                  {renderEditable(
+                    "footerCopyright",
+                    txt(block.content.footerCopyright),
+                    "div",
+                    "text-sm font-semibold"
+                  )}
+                  {block.content.footerNote &&
+                    renderEditable("footerNote", txt(block.content.footerNote), "div", "text-xs", {
+                      color: colors.muted,
+                    })}
+                </div>
+                <div className="flex flex-wrap gap-4 text-xs font-medium">
+                  {(block.content.footerLinks ?? []).map((lnk, i) => (
+                    <span key={i} style={{ color: colors.muted }}>
+                      {txt(lnk.label)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div aria-hidden className="openui-dia-mesh" />
+            </div>
+          )}
+
+          {/* Chrome-блок */}
           {block.type === "chrome" && (
             <div
               className={block.adaptToPalette ? "chrome-adapted" : ""}
@@ -887,7 +1594,9 @@ export function BlockRenderer({
                   : undefined
               }
             >
-              {chromeCompiledCss && <style dangerouslySetInnerHTML={{ __html: chromeCompiledCss }} />}
+              {chromeCompiledCss && (
+                <style dangerouslySetInnerHTML={{ __html: chromeCompiledCss }} />
+              )}
               <div
                 data-chrome-block-body={block.id}
                 dangerouslySetInnerHTML={{ __html: chromeRenderedHtml ?? block.chromeHtml ?? "" }}

@@ -42,6 +42,7 @@ import { createDefaultDesign, updateDesignProp } from "@/lib/style-engine";
 import { compileTailwindClassesForHtml } from "@/lib/tailwind-compiler";
 import {
   BLOCK_CATALOG,
+  type BlockCatalogGroup,
   createBlockFromCatalog,
   createTemplateProject,
   TEMPLATE_META,
@@ -108,6 +109,7 @@ export function StudioApp() {
   const [activePageId, setActivePageId] = useState<string>("page-home");
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>("blk-news-hero");
   const [spacingHighlight, setSpacingHighlight] = useState<SpacingHighlight>(null);
+  const [catalogGroup, setCatalogGroup] = useState<BlockCatalogGroup>("all");
 
   // Медиабиблиотека
   const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
@@ -279,7 +281,8 @@ export function StudioApp() {
     const next = createTemplateProject(niche);
     commitProject(() => next);
     setActivePageId(next.pages[0].id);
-    setSelectedBlockId(next.pages[0].blocks[0]?.id ?? null);
+    const firstHero = next.pages[0].blocks.find((b) => b.type === "hero");
+    setSelectedBlockId(firstHero?.id ?? next.pages[0].blocks[0]?.id ?? null);
     setRailMode("editor");
   };
 
@@ -967,8 +970,44 @@ export function StudioApp() {
                 )}
 
                 {leftTab === "blocks" && (
-                  <div className="flex flex-col gap-2">
-                    {BLOCK_CATALOG.map((item) => (
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between px-0.5">
+                      <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#60A5FA]">
+                        21ar/open-ui · {BLOCK_CATALOG.length}
+                      </span>
+                      <span className="text-[10px] text-[#6B7280]">
+                        {lang === "ru" ? "Интерактив" : "Interaktiv"}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1">
+                      {(
+                        [
+                          { id: "all", ru: "Все", uz: "Barchasi" },
+                          { id: "navigation", ru: "Верх", uz: "Yuqori" },
+                          { id: "content", ru: "Контент", uz: "Kontent" },
+                          { id: "commerce", ru: "Бизнес", uz: "Biznes" },
+                          { id: "closing", ru: "Низ", uz: "Pastki" },
+                        ] as Array<{ id: BlockCatalogGroup; ru: string; uz: string }>
+                      ).map((grp) => (
+                        <button
+                          key={grp.id}
+                          type="button"
+                          onClick={() => setCatalogGroup(grp.id)}
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                            catalogGroup === grp.id
+                              ? "border-[#2563EB] bg-[#2563EB]/20 text-[#93C5FD]"
+                              : "border-[#272B33] bg-[#121418] text-[#9CA3AF] hover:text-white"
+                          }`}
+                        >
+                          {lang === "ru" ? grp.ru : grp.uz}
+                        </button>
+                      ))}
+                    </div>
+
+                    {BLOCK_CATALOG.filter(
+                      (item) => catalogGroup === "all" || item.group === catalogGroup
+                    ).map((item) => (
                       <div
                         key={item.type}
                         draggable
@@ -981,16 +1020,19 @@ export function StudioApp() {
                           setDropIndex(null);
                         }}
                         onClick={() => handleAddBlockAt(item.type)}
-                        className="flex cursor-grab flex-col gap-1 rounded-lg border border-[#272B33] bg-[#1E2128] p-3 text-left transition-colors hover:border-[#2563EB] hover:bg-[#232834] active:cursor-grabbing"
+                        className="flex cursor-grab flex-col gap-1.5 rounded-lg border border-[#272B33] bg-[#1E2128] p-3 text-left transition-colors hover:border-[#2563EB] hover:bg-[#232834] active:cursor-grabbing"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-[#F3F4F6]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-xs font-semibold text-[#F3F4F6]">
                             {item.name[lang]}
                           </span>
-                          <Plus className="h-3.5 w-3.5 text-[#60A5FA]" />
+                          <Plus className="h-3.5 w-3.5 shrink-0 text-[#60A5FA]" />
                         </div>
                         <span className="text-[11px] leading-snug text-[#9CA3AF]">
                           {item.description[lang]}
+                        </span>
+                        <span className="font-mono-num w-fit rounded border border-[#272B33] bg-[#121418] px-1.5 py-0.5 text-[9px] text-[#60A5FA]">
+                          {item.openUiRef}
                         </span>
                       </div>
                     ))}

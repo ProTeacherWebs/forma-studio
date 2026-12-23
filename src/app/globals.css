@@ -138,3 +138,82 @@ input[type="range"].studio-range::-webkit-slider-thumb:hover {
   border-color: var(--adapt-accent) !important;
   border-radius: var(--adapt-btn-radius) !important;
 }
+
+/* Open UI (21ar/open-ui) — интерактивные визуальные паттерны секций */
+@keyframes openui-telemetry-drift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+@keyframes openui-mesh-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.openui-telemetry-stream {
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.45;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+
+.openui-telemetry-track {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: openui-telemetry-drift 14s linear infinite;
+}
+
+.openui-dia-mesh {
+  height: 18px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #2563EB 0%,
+    #06B6D4 18%,
+    #10B981 36%,
+    #F59E0B 56%,
+    #EA580C 74%,
+    #EC4899 88%,
+    #2563EB 100%
+  );
+  background-size: 220% 100%;
+  animation: openui-mesh-shift 10s ease-in-out infinite;
+  border-radius: 999px;
+  opacity: 0.92;
+}
+
+.openui-envelope-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.openui-envelope-stage:hover .openui-envelope-card,
+.openui-envelope-card[data-open="true"] {
+  transform: translateY(-10px) rotate(-1deg);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+}
+
+.openui-tilt-card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.28s ease;
+}
+
+.openui-tilt-card:hover {
+  transform: perspective(900px) rotateX(1.8deg) rotateY(-1.8deg) translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openui-telemetry-track,
+  .openui-dia-mesh {
+    animation: none;
+  }
+  .openui-envelope-card,
+  .openui-tilt-card {
+    transition: none;
+  }
+}

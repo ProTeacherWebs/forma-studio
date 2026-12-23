@@ -10,12 +10,16 @@ export interface LocalizedText {
 export type TemplateNiche = "news" | "shop" | "business" | "corporate";
 
 export type BlockType =
+  | "navbar"
   | "hero"
   | "features"
+  | "tabs"
+  | "compare"
   | "feed"
   | "stats"
   | "pricing"
   | "testimonials"
+  | "faq"
   | "cta"
   | "footer"
   | "chrome";
@@ -122,10 +126,38 @@ export interface StatItem {
   note: LocalizedText;
 }
 
+export interface TabShowcaseItem {
+  id: string;
+  label: LocalizedText;
+  badge: LocalizedText;
+  heading: LocalizedText;
+  body: LocalizedText;
+  metricValue: LocalizedText;
+  metricLabel: LocalizedText;
+}
+
+export interface CompareData {
+  leftLabel: LocalizedText;
+  rightLabel: LocalizedText;
+  leftTitle: LocalizedText;
+  rightTitle: LocalizedText;
+  leftPoints: LocalizedText[];
+  rightPoints: LocalizedText[];
+}
+
+export interface FaqItem {
+  id: string;
+  question: LocalizedText;
+  answer: LocalizedText;
+}
+
 export interface BlockContent {
+  openUiRef?: string;
   eyebrow?: LocalizedText;
   title?: LocalizedText;
   subtitle?: LocalizedText;
+  heroPills?: LocalizedText[];
+  navLinks?: Array<{ label: LocalizedText; href: string }>;
   primaryCta?: LocalizedText;
   primaryCtaHref?: string;
   secondaryCta?: LocalizedText;
@@ -133,9 +165,12 @@ export interface BlockContent {
   imageUrl?: string;
   imageAlt?: LocalizedText;
   items?: FeatureItem[];
+  tabs?: TabShowcaseItem[];
+  compare?: CompareData;
   tiers?: PricingTier[];
   testimonials?: TestimonialItem[];
   stats?: StatItem[];
+  faqs?: FaqItem[];
   feedCategoryFilter?: string; // "all" or categoryId
   feedLimit?: number;
   footerCopyright?: LocalizedText;

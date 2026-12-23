@@ -201,13 +201,33 @@ function renderBlockHtml(
         : "align-left";
 
   const renderInner = (): string => {
+    if (block.type === "navbar") {
+      const links = (block.content.navLinks ?? [])
+        .map(
+          (l, i) =>
+            `<a href="${escapeHtml(l.href)}" class="openui-pill-link${i === 0 ? " is-active" : ""}" data-i18n-ru="${escapeHtml(l.label.ru)}" data-i18n-uz="${escapeHtml(l.label.uz || l.label.ru)}">${escapeHtml(l.label.ru)}</a>`
+        )
+        .join("");
+      return `<div class="openui-navbar">
+        ${locSpan(block.content.title, "span", "site-brand")}
+        <nav class="openui-pill-nav">${links}</nav>
+        ${block.content.primaryCta ? `<a href="#cta" class="btn btn-primary" data-i18n-ru="${escapeHtml(block.content.primaryCta.ru)}" data-i18n-uz="${escapeHtml(block.content.primaryCta.uz || block.content.primaryCta.ru)}">${escapeHtml(block.content.primaryCta.ru)}</a>` : ""}
+      </div>`;
+    }
+
     if (block.type === "hero") {
       const stacked = s.layoutMode === "stacked";
       const mediaLeft = s.layoutMode === "media-left";
       const imgUrl = block.content.imageUrl ? rewriteUrl(block.content.imageUrl) : "";
+      const pills = block.content.heroPills ?? [];
+      const pillBtn =
+        pills.length > 0
+          ? `<button type="button" class="openui-hero-pill" data-openui-pill='${escapeHtml(JSON.stringify(pills))}'>${escapeHtml(pills[0].ru)} ↻</button>`
+          : "";
       const textCol = `<div class="hero-copy ${alignCls}">
         ${locSpan(block.content.eyebrow, "div", "eyebrow")}
         ${locSpan(block.content.title, "h1", "block-heading")}
+        ${pillBtn}
         ${locSpan(block.content.subtitle, "p", "block-subtitle")}
         <div class="hero-actions ${alignCls}">
           ${block.content.primaryCta ? `<a href="${escapeHtml(block.content.primaryCtaHref || "#")}" class="btn btn-primary" data-i18n-ru="${escapeHtml(block.content.primaryCta.ru)}" data-i18n-uz="${escapeHtml(block.content.primaryCta.uz || block.content.primaryCta.ru)}">${escapeHtml(block.content.primaryCta.ru)}</a>` : ""}
@@ -218,6 +238,85 @@ function renderBlockHtml(
         ? `<div class="hero-media"><img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(block.content.imageAlt?.ru || block.content.title?.ru || "")}" class="hero-img" /></div>`
         : "";
       return `<div class="hero-grid ${stacked ? "is-stacked" : mediaLeft ? "is-media-left" : ""}">${textCol}${imgCol}</div>`;
+    }
+
+    if (block.type === "tabs") {
+      const tabs = block.content.tabs ?? [];
+      const btns = tabs
+        .map(
+          (tb, i) =>
+            `<button type="button" class="openui-tab-btn${i === 0 ? " is-active" : ""}" data-openui-tab-btn="${i}" data-i18n-ru="${escapeHtml(tb.label.ru)}" data-i18n-uz="${escapeHtml(tb.label.uz || tb.label.ru)}">${escapeHtml(tb.label.ru)}</button>`
+        )
+        .join("");
+      const panels = tabs
+        .map(
+          (tb, i) => `<div class="openui-tab-panel${i === 0 ? " is-active" : ""}" data-openui-tab-panel="${i}">
+            <div>
+              ${locSpan(tb.badge, "div", "card-tag")}
+              ${locSpan(tb.heading, "h3", "card-title")}
+              ${locSpan(tb.body, "p", "card-text")}
+            </div>
+            <div class="openui-tab-metric">
+              ${locSpan(tb.metricValue, "div", "stat-value")}
+              ${locSpan(tb.metricLabel, "div", "card-text")}
+            </div>
+          </div>`
+        )
+        .join("");
+      return `<div class="openui-tabs-wrap" data-openui-tabs>
+        <div class="section-head ${alignCls}">
+          ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+          ${locSpan(block.content.title, "h2", "block-heading")}
+        </div>
+        <div class="openui-pill-nav">${btns}</div>
+        ${panels}
+      </div>`;
+    }
+
+    if (block.type === "compare" && block.content.compare) {
+      const c = block.content.compare;
+      const leftLi = c.leftPoints
+        .map((p) => `<li data-i18n-ru="${escapeHtml(p.ru)}" data-i18n-uz="${escapeHtml(p.uz || p.ru)}">— ${escapeHtml(p.ru)}</li>`)
+        .join("");
+      const rightLi = c.rightPoints
+        .map((p) => `<li data-i18n-ru="${escapeHtml(p.ru)}" data-i18n-uz="${escapeHtml(p.uz || p.ru)}">✓ ${escapeHtml(p.ru)}</li>`)
+        .join("");
+      return `<div class="section-head ${alignCls}">
+        ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+        ${locSpan(block.content.title, "h2", "block-heading")}
+      </div>
+      <div class="openui-compare" data-openui-compare>
+        <div class="openui-compare-right">
+          ${locSpan(c.rightLabel, "span", "card-tag")}
+          ${locSpan(c.rightTitle, "h3", "card-title")}
+          <ul>${rightLi}</ul>
+        </div>
+        <div class="openui-compare-left" data-openui-compare-mask style="clip-path:inset(0 50% 0 0)">
+          ${locSpan(c.leftLabel, "span", "card-tag")}
+          ${locSpan(c.leftTitle, "h3", "card-title")}
+          <ul>${leftLi}</ul>
+        </div>
+        <input type="range" min="5" max="95" value="50" class="openui-compare-input" data-openui-compare-range aria-label="Compare" />
+      </div>`;
+    }
+
+    if (block.type === "faq") {
+      const itemsHtml = (block.content.faqs ?? [])
+        .map(
+          (fq, i) => `<div class="openui-faq-item${i === 0 ? " is-open" : ""}" data-openui-faq>
+            <button type="button" class="openui-faq-btn" data-openui-faq-btn>
+              <span data-i18n-ru="${escapeHtml(fq.question.ru)}" data-i18n-uz="${escapeHtml(fq.question.uz || fq.question.ru)}">${escapeHtml(fq.question.ru)}</span>
+              <span class="openui-faq-plus">+</span>
+            </button>
+            <div class="openui-faq-body" data-i18n-ru="${escapeHtml(fq.answer.ru)}" data-i18n-uz="${escapeHtml(fq.answer.uz || fq.answer.ru)}">${escapeHtml(fq.answer.ru)}</div>
+          </div>`
+        )
+        .join("");
+      return `<div class="section-head ${alignCls}">
+        ${locSpan(block.content.eyebrow, "div", "eyebrow")}
+        ${locSpan(block.content.title, "h2", "block-heading")}
+      </div>
+      <div class="openui-faq-list">${itemsHtml}</div>`;
     }
 
     if (block.type === "features") {
@@ -375,7 +474,8 @@ function renderBlockHtml(
           ${locSpan(block.content.footerNote, "div", "footer-note")}
         </div>
         <div class="footer-links">${links}</div>
-      </div>`;
+      </div>
+      <div class="openui-dia-mesh" aria-hidden="true"></div>`;
     }
 
     // Chrome-блок
@@ -512,6 +612,31 @@ img { max-width: 100%; display: block; }
 .item-cover { width: 100%; border-radius: 12px; border: 1px solid var(--site-border); margin: 20px 0 28px; }
 .item-body { font-size: 17px; line-height: 1.75; color: var(--site-text); }
 
+/* Open UI exported interactive sections */
+.openui-navbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.openui-pill-nav { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--block-border, var(--site-border)); border-radius: 999px; background: var(--block-surface, var(--site-surface)); }
+.openui-pill-link, .openui-tab-btn { border: 0; background: transparent; color: var(--block-muted, var(--site-muted)); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.openui-pill-link.is-active, .openui-tab-btn.is-active { background: var(--block-accent, var(--site-accent)); color: var(--site-accent-text); }
+.openui-hero-pill { width: fit-content; border: 1px solid var(--block-accent, var(--site-accent)); background: transparent; color: var(--block-accent, var(--site-accent)); padding: 6px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.openui-tabs-wrap { display: flex; flex-direction: column; gap: 18px; }
+.openui-tab-panel { display: none; grid-template-columns: 2fr 1fr; gap: 20px; padding: 24px; border: 1px solid var(--block-border, var(--site-border)); border-radius: var(--block-card-radius, 12px); background: var(--block-surface, var(--site-surface)); text-align: left; }
+.openui-tab-panel.is-active { display: grid; }
+.openui-tab-metric { border: 1px solid var(--block-border, var(--site-border)); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: center; }
+.openui-compare { position: relative; min-height: 220px; border: 1px solid var(--block-border, var(--site-border)); border-radius: var(--block-card-radius, 12px); overflow: hidden; text-align: left; }
+.openui-compare-right, .openui-compare-left { padding: 28px; }
+.openui-compare-right { background: var(--block-surface, var(--site-surface)); }
+.openui-compare-left { position: absolute; inset: 0; background: #14161b; color: #f3f4f6; }
+.openui-compare ul { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.openui-compare-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 5; }
+.openui-faq-list { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.openui-faq-item { border: 1px solid var(--block-border, var(--site-border)); border-radius: var(--block-card-radius, 10px); background: var(--block-surface, var(--site-surface)); overflow: hidden; }
+.openui-faq-btn { width: 100%; border: 0; background: transparent; color: inherit; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; }
+.openui-faq-plus { font-size: 20px; color: var(--block-accent, var(--site-accent)); transition: transform 0.2s ease; }
+.openui-faq-item.is-open .openui-faq-plus { transform: rotate(45deg); }
+.openui-faq-body { display: none; padding: 0 20px 16px; color: var(--block-muted, var(--site-muted)); font-size: 14px; }
+.openui-faq-item.is-open .openui-faq-body { display: block; }
+.openui-dia-mesh { margin-top: 24px; height: 18px; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #06B6D4, #10B981, #F59E0B, #EA580C, #EC4899, #2563EB); }
+
 /* Бренд-адаптация импортированных Chrome-блоков */
 .chrome-adapted { background-color: var(--adapt-bg) !important; color: var(--adapt-text) !important; font-family: var(--adapt-body-font) !important; }
 .chrome-adapted h1, .chrome-adapted h2, .chrome-adapted h3, .chrome-adapted h4 { font-family: var(--adapt-heading-font) !important; color: var(--adapt-text) !important; }
@@ -630,6 +755,68 @@ function buildAppJs(): string {
         });
       }
     })(feedBlocks[f]);
+  }
+
+  // Open UI интерактивные компоненты (Hero Pill, Tabs, Slide Compare, Accordion FAQ)
+  var pills = document.querySelectorAll("[data-openui-pill]");
+  for (var p = 0; p < pills.length; p++) {
+    (function (btn) {
+      var list = [];
+      try { list = JSON.parse(btn.getAttribute("data-openui-pill") || "[]"); } catch (e) {}
+      var idx = 0;
+      btn.addEventListener("click", function () {
+        if (!list.length) return;
+        idx = (idx + 1) % list.length;
+        var l = getStoredLang();
+        var item = list[idx];
+        btn.textContent = (l === "uz" ? (item.uz || item.ru) : item.ru) + " ↻";
+      });
+    })(pills[p]);
+  }
+
+  var tabWraps = document.querySelectorAll("[data-openui-tabs]");
+  for (var t = 0; t < tabWraps.length; t++) {
+    (function (wrap) {
+      var btns = wrap.querySelectorAll("[data-openui-tab-btn]");
+      var panels = wrap.querySelectorAll("[data-openui-tab-panel]");
+      for (var bi = 0; bi < btns.length; bi++) {
+        btns[bi].addEventListener("click", function () {
+          var target = this.getAttribute("data-openui-tab-btn");
+          for (var x = 0; x < btns.length; x++) btns[x].classList.remove("is-active");
+          this.classList.add("is-active");
+          for (var y = 0; y < panels.length; y++) {
+            if (panels[y].getAttribute("data-openui-tab-panel") === target) panels[y].classList.add("is-active");
+            else panels[y].classList.remove("is-active");
+          }
+        });
+      }
+    })(tabWraps[t]);
+  }
+
+  var compares = document.querySelectorAll("[data-openui-compare]");
+  for (var cm = 0; cm < compares.length; cm++) {
+    (function (wrap) {
+      var range = wrap.querySelector("[data-openui-compare-range]");
+      var mask = wrap.querySelector("[data-openui-compare-mask]");
+      if (!range || !mask) return;
+      range.addEventListener("input", function () {
+        var v = Number(range.value) || 50;
+        mask.style.clipPath = "inset(0 " + (100 - v) + "% 0 0)";
+      });
+    })(compares[cm]);
+  }
+
+  var faqs = document.querySelectorAll("[data-openui-faq]");
+  for (var fq = 0; fq < faqs.length; fq++) {
+    (function (item) {
+      var btn = item.querySelector("[data-openui-faq-btn]");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var wasOpen = item.classList.contains("is-open");
+        for (var k = 0; k < faqs.length; k++) faqs[k].classList.remove("is-open");
+        if (!wasOpen) item.classList.add("is-open");
+      });
+    })(faqs[fq]);
   }
 
   applyLang(getStoredLang());

@@ -27,44 +27,182 @@ export const TEMPLATE_META: TemplateCatalogMeta[] = [
     name: { ru: "Тошкент Хроника", uz: "Toshkent Xronika" },
     niche: { ru: "Новостной портал", uz: "Yangiliklar portali" },
     description: {
-      ru: "Газетная модульная сетка с антиквой, рубрикатором и редакционной лентой статей.",
-      uz: "Antikva shriftli gazeta tarmog'i, ruknlar va tahririyat maqolalari lentasi.",
+      ru: "Газетная модульная сетка с Open UI навигацией, Hero-пилюлями, вкладками форматов, FAQ и Dia-подвалом.",
+      uz: "Open UI navigatsiya, Hero-pillyulalar, format tablari, FAQ va Dia podvaliga ega gazeta tarmog'i.",
     },
     swatches: ["#FBF9F5", "#141413", "#B91C1C"],
-    fontNote: "Newsreader + Manrope",
+    fontNote: "Newsreader + Open UI",
   },
   {
     id: "shop",
     name: { ru: "Qadam Tech", uz: "Qadam Tech" },
     niche: { ru: "Интернет-магазин (UZS)", uz: "Onlayn do'kon (UZS)" },
     description: {
-      ru: "Чистый коммерческий минимализм с каталогом товаров, бейджами и ценниками в UZS.",
-      uz: "Tovarlar katalogi, nishonlar va UZS narxlari bilan toza e-commerce dizayn.",
+      ru: "E-commerce витрина UZS с Avara-карточками, слайдером сравнения Dub, колодой карточек и FAQ.",
+      uz: "Avara kartalari, Dub taqqoslash slayderi, karta kolodasi va FAQ bilan UZS vitrinasi.",
     },
     swatches: ["#FFFFFF", "#111827", "#0F766E"],
-    fontNote: "Manrope + IBM Plex Mono",
+    fontNote: "Manrope + Open UI",
   },
   {
     id: "business",
     name: { ru: "Vektor Studio", uz: "Vektor Studio" },
     niche: { ru: "Бизнес-лендинг", uz: "Biznes-lending" },
     description: {
-      ru: "Смелая швейцарская типографика, контрастные акценты, тарифы и отзывы клиентов.",
-      uz: "Jasur Shveytsariya tipografikasi, kontrastli aksentlar, tariflar va sharhlar.",
+      ru: "Швейцарская типографика с Multigraph-вкладками, сравнением подходов, тарифами, Stripe-отзывами и 3D-CTA.",
+      uz: "Multigraph tablar, taqqoslash, tariflar, Stripe sharhlari va 3D-CTA bilan Shveytsariya dizayni.",
     },
     swatches: ["#F8F8F6", "#0A0A0A", "#EA580C"],
-    fontNote: "Manrope Bold + Mono",
+    fontNote: "Manrope Bold + Open UI",
   },
   {
     id: "corporate",
     name: { ru: "Atlas Logistics", uz: "Atlas Logistics" },
     niche: { ru: "Корпоративный B2B", uz: "Korporativ B2B" },
     description: {
-      ru: "Сдержанный строгий B2B-стиль для логистики и услуг с SLA-метриками и кейсами.",
-      uz: "Logistika va xizmatlar uchun qat'iy B2B uslubi, SLA ko'rsatkichlari va keyslar.",
+      ru: "B2B-сайт услуг с Cursor-метриками, вкладками маршрутов, лентой новостей, FAQ и Dia-подвалом.",
+      uz: "Cursor ko'rsatkichlari, yo'nalish tablari, yangiliklar lentasi, FAQ va Dia podvali.",
     },
     swatches: ["#F4F6F9", "#0F172A", "#1D4ED8"],
     fontNote: "Manrope + IBM Plex Mono",
+  },
+];
+
+export type BlockCatalogGroup =
+  | "all"
+  | "navigation"
+  | "content"
+  | "commerce"
+  | "closing";
+
+export interface BlockCatalogItem {
+  type: Exclude<BlockType, "chrome">;
+  group: Exclude<BlockCatalogGroup, "all">;
+  openUiRef: string;
+  name: { ru: string; uz: string };
+  description: { ru: string; uz: string };
+}
+
+export const BLOCK_CATALOG: BlockCatalogItem[] = [
+  {
+    type: "navbar",
+    group: "navigation",
+    openUiRef: "open-ui · 051/023",
+    name: { ru: "Шапка (Pill Navbar)", uz: "Yuqori menyu (Pill)" },
+    description: {
+      ru: "Aave pill-переключатель навигации и CTA-кнопка",
+      uz: "Aave pill navigatsiya va CTA tugmasi",
+    },
+  },
+  {
+    type: "hero",
+    group: "navigation",
+    openUiRef: "open-ui · 093/078",
+    name: { ru: "Обложка (Pill Tap Hero)", uz: "Muqova (Pill Tap Hero)" },
+    description: {
+      ru: "Graphical пилюли в заголовке + телеметрия Mintlify",
+      uz: "Graphical bosiladigan pillyulalar + Mintlify telemetriyasi",
+    },
+  },
+  {
+    type: "features",
+    group: "content",
+    openUiRef: "open-ui · 045",
+    name: { ru: "Колода карточек (Stack)", uz: "Karta kolodasi (Stack)" },
+    description: {
+      ru: "Interface Craft: перелистываемая колода или сетка",
+      uz: "Interface Craft: varaqlanadigan koloda yoki tarmoq",
+    },
+  },
+  {
+    type: "tabs",
+    group: "content",
+    openUiRef: "open-ui · 067/051",
+    name: { ru: "Мульти-вкладки (Tabs)", uz: "Multi-tablar (Tabs)" },
+    description: {
+      ru: "Ferrari Luce + Aave сегментный переключатель с HUD",
+      uz: "Ferrari Luce + Aave segmentli almashgich va HUD",
+    },
+  },
+  {
+    type: "compare",
+    group: "content",
+    openUiRef: "open-ui · 018",
+    name: { ru: "Сравнение (Slide Compare)", uz: "Taqqoslash (Compare)" },
+    description: {
+      ru: "Dub: интерактивный ползунок сравнения До / После",
+      uz: "Dub: Oldin / Keyin interaktiv taqqoslash slayderi",
+    },
+  },
+  {
+    type: "feed",
+    group: "commerce",
+    openUiRef: "open-ui · 069",
+    name: { ru: "Лента и витрина (Sheet)", uz: "Lenta va vitrina (Sheet)" },
+    description: {
+      ru: "Avara: фильтры категорий и быстрый просмотр карточки",
+      uz: "Avara: toifa filtrlari va tezkor ko'rish oynasi",
+    },
+  },
+  {
+    type: "stats",
+    group: "content",
+    openUiRef: "open-ui · 035",
+    name: { ru: "Метрики (Timeline Stats)", uz: "Ko'rsatkichlar (Stats)" },
+    description: {
+      ru: "Cursor Timeline: интерактивная шкала цифр и этапов",
+      uz: "Cursor Timeline: raqamlar va bosqichlar shkalasi",
+    },
+  },
+  {
+    type: "pricing",
+    group: "commerce",
+    openUiRef: "open-ui · 051",
+    name: { ru: "Тарифы (Billing Pill)", uz: "Tariflar (Billing Pill)" },
+    description: {
+      ru: "Aave: переключатель Месяц / Год (−20%) и планы UZS",
+      uz: "Aave: Oy / Yil (−20%) almashgichi va UZS rejalari",
+    },
+  },
+  {
+    type: "testimonials",
+    group: "content",
+    openUiRef: "open-ui · 053",
+    name: { ru: "Отзывы (3D Tilt Deck)", uz: "Sharhlar (3D Tilt)" },
+    description: {
+      ru: "Stripe Sessions: карточки с 3D-наклоном и стрелками",
+      uz: "Stripe Sessions: 3D-og'ishli kartalar va o'qlar",
+    },
+  },
+  {
+    type: "faq",
+    group: "closing",
+    openUiRef: "open-ui · 004",
+    name: { ru: "Вопросы (Accordion FAQ)", uz: "Savollar (Accordion)" },
+    description: {
+      ru: "Skiper UI: плавный аккордеон с поворотом иконки",
+      uz: "Skiper UI: silliq ochiladigan akkordeon",
+    },
+  },
+  {
+    type: "cta",
+    group: "closing",
+    openUiRef: "open-ui · 087",
+    name: { ru: "CTA (3D Card Reveal)", uz: "CTA (3D Card Reveal)" },
+    description: {
+      ru: "X Money: 3D-карточка с оффером при наведении",
+      uz: "X Money: ustiga borganda ochiluvchi 3D karta",
+    },
+  },
+  {
+    type: "footer",
+    group: "closing",
+    openUiRef: "open-ui · 081",
+    name: { ru: "Подвал (Dia Mesh Footer)", uz: "Podval (Dia Mesh)" },
+    description: {
+      ru: "Dia: типографический подвал с цветным mesh-градиентом",
+      uz: "Dia: rangli mesh-gradiyentli tipografik podval",
+    },
   },
 ];
 
@@ -180,22 +318,54 @@ function createNewsTemplate(): SiteProject {
         isHome: true,
         blocks: [
           {
+            id: "blk-news-nav",
+            type: "navbar",
+            label: { ru: "Навигация (Open UI)", uz: "Navigatsiya (Open UI)" },
+            content: {
+              openUiRef: "open-ui · 051/023",
+              title: { ru: "Тошкент Хроника", uz: "Toshkent Xronika" },
+              navLinks: [
+                { label: { ru: "Выпуск", uz: "Son" }, href: "#hero" },
+                { label: { ru: "Лента", uz: "Lenta" }, href: "#feed" },
+                { label: { ru: "Форматы", uz: "Formatlar" }, href: "#tabs" },
+                { label: { ru: "FAQ", uz: "FAQ" }, href: "#faq" },
+              ],
+              primaryCta: { ru: "Дайджест", uz: "Dayjest" },
+            },
+            design: createDefaultDesign({
+              paddingTop: 16,
+              paddingBottom: 16,
+              paddingX: 28,
+              borderWidth: 1,
+              borderColor: "#D6CFC2",
+              headingFont: "serif",
+              headingSize: 22,
+              buttonRadius: 999,
+            }),
+          },
+          {
             id: "blk-news-hero",
             type: "hero",
-            label: { ru: "Редакционный выпуск", uz: "Tahririyat soni" },
+            label: { ru: "Hero · Pill Tap", uz: "Hero · Pill Tap" },
             content: {
+              openUiRef: "open-ui · 093/078",
               eyebrow: { ru: "ВЫПУСК № 48 · ТАШКЕНТ", uz: "48-SON · TOSHKENT" },
               title: {
-                ru: "Главные события города, экономики и технологий — без шума",
-                uz: "Shahar, iqtisodiyot va texnologiyalarning asosiy voqealari — shovqinsiz",
+                ru: "Главные события города, экономики и технологий",
+                uz: "Shahar, iqtisodiyot va texnologiyalarning asosiy voqealari",
               },
+              heroPills: [
+                { ru: "без шума", uz: "shovqinsiz" },
+                { ru: "с фактами", uz: "faktlar bilan" },
+                { ru: "на RU и UZ", uz: "RU va UZ tilida" },
+              ],
               subtitle: {
                 ru: "Ежедневные репортажи, разборы реформ и интервью с архитекторами и предпринимателями Узбекистана.",
                 uz: "Kundalik reportajlar, islohotlar tahlili hamda O'zbekiston me'morlari va tadbirkorlari bilan suhbatlar.",
               },
               primaryCta: { ru: "Читать выпуск", uz: "Sonni o'qish" },
               primaryCtaHref: "#feed",
-              secondaryCta: { ru: "Подписаться на дайджест", uz: "Dayjestga obuna" },
+              secondaryCta: { ru: "Подписаться", uz: "Obuna bo'lish" },
               secondaryCtaHref: "#cta",
               imageUrl: mediaUrl("news-tashkent-metro"),
               imageAlt: { ru: "Архитектурный выпуск", uz: "Arxitektura soni" },
@@ -217,13 +387,14 @@ function createNewsTemplate(): SiteProject {
           {
             id: "blk-news-feed",
             type: "feed",
-            label: { ru: "Лента статей", uz: "Maqolalar lentasi" },
+            label: { ru: "Лента статей (Avara)", uz: "Maqolalar lentasi (Avara)" },
             content: {
+              openUiRef: "open-ui · 069",
               eyebrow: { ru: "СВЕЖИЕ МАТЕРИАЛЫ", uz: "SO'NGGI MATERIALLAR" },
               title: { ru: "Редакционная лента", uz: "Tahririyat lentasi" },
               subtitle: {
-                ru: "Фильтруйте материалы по рубрикам — все статьи синхронизируются с Мини-CMS.",
-                uz: "Materiallarni ruknlar bo'yicha saralang — barcha maqolalar Mini-CMS bilan bog'langan.",
+                ru: "Фильтруйте материалы по рубрикам и открывайте быстрый просмотр карточки.",
+                uz: "Materiallarni ruknlar bo'yicha saralang va tezkor ko'rish oynasini oching.",
               },
               feedCategoryFilter: "all",
               feedLimit: 6,
@@ -231,22 +402,81 @@ function createNewsTemplate(): SiteProject {
             design: createDefaultDesign({
               columns: 3,
               gap: 24,
-              cardRadius: 2,
-              buttonRadius: 2,
+              cardRadius: 4,
+              buttonRadius: 999,
               headingFont: "serif",
               headingSize: 34,
-              sectionTheme: "inherit",
             }),
+          },
+          {
+            id: "blk-news-tabs",
+            type: "tabs",
+            label: { ru: "Форматы (Multigraph)", uz: "Formatlar (Multigraph)" },
+            content: {
+              openUiRef: "open-ui · 067/051",
+              eyebrow: { ru: "ФОРМАТЫ ИЗДАНИЯ", uz: "NASHR FORMATLARI" },
+              title: { ru: "Как устроена редакция", uz: "Tahririyat qanday ishlaydi" },
+              tabs: [
+                {
+                  id: "tb-rep",
+                  label: { ru: "Репортажи", uz: "Reportajlar" },
+                  badge: { ru: "ВЫХОД 3 РАЗА В НЕДЕЛЮ", uz: "HAFTADA 3 MARTA" },
+                  heading: { ru: "Истории с мест без переписывания пресс-релизов", uz: "Press-relizsiz joylardan jonli hikoyalar" },
+                  body: { ru: "Журналисты выезжают в районы Ташкента, Самарканда и Навои, общаются с жителями и проверяют цифры по открытым реестрам.", uz: "Jurnalistlar Toshkent, Samarqand va Navoiy hududlariga borib, raqamlarni ochiq manbalardan tekshiradi." },
+                  metricValue: { ru: "148", uz: "148" },
+                  metricLabel: { ru: "выпусков за год", uz: "yillik sonlar" },
+                },
+                {
+                  id: "tb-data",
+                  label: { ru: "Разборы данных", uz: "Ma'lumot tahlili" },
+                  badge: { ru: "АНАЛИТИКА", uz: "TAHLIL" },
+                  heading: { ru: "Экономика и городская среда в таблицах и графиках", uz: "Iqtisodiyot va shahar muhiti jadvallarda" },
+                  body: { ru: "Переводим сухие статистические отчёты в понятные выводы для предпринимателей и городских команд.", uz: "Statistik hisobotlarni tadbirkorlar uchun tushunarli xulosalarga aylantiramiz." },
+                  metricValue: { ru: "18.4K", uz: "18.4K" },
+                  metricLabel: { ru: "читателей дайджеста", uz: "dayjest o'quvchilari" },
+                },
+              ],
+            },
+            design: createDefaultDesign({
+              sectionTheme: "muted",
+              headingFont: "serif",
+              cardRadius: 8,
+              buttonRadius: 999,
+            }),
+          },
+          {
+            id: "blk-news-faq",
+            type: "faq",
+            label: { ru: "Вопросы (Accordion)", uz: "Savollar (Accordion)" },
+            content: {
+              openUiRef: "open-ui · 004",
+              eyebrow: { ru: "ВОПРОСЫ ЧИТАТЕЛЕЙ", uz: "O'QUVCHILAR SAVOLLARI" },
+              title: { ru: "Частые вопросы о подписке", uz: "Obuna bo'yicha savollar" },
+              faqs: [
+                {
+                  id: "fq1",
+                  question: { ru: "Как часто выходит утренний дайджест?", uz: "Ertalabki dayjest qanchalik tez-tez chiqadi?" },
+                  answer: { ru: "Пять главных материалов недели отправляются каждую пятницу в 09:00 по Ташкенту.", uz: "Haftaning beshta muhim materiali har juma soat 09:00 da yuboriladi." },
+                },
+                {
+                  id: "fq2",
+                  question: { ru: "Есть ли полная версия на узбекском языке?", uz: "O'zbek tilidagi to'liq versiyasi bormi?" },
+                  answer: { ru: "Да, все ключевые репортажи и аналитика выходят параллельно на русском и узбекском (латиница).", uz: "Ha, barcha asosiy reportajlar rus va o'zbek (lotin) tillarida parallel chiqadi." },
+                },
+              ],
+            },
+            design: createDefaultDesign({ headingFont: "serif", cardRadius: 6 }),
           },
           {
             id: "blk-news-cta",
             type: "cta",
-            label: { ru: "Подписка на дайджест", uz: "Dayjestga obuna" },
+            label: { ru: "Подписка (3D Reveal)", uz: "Obuna (3D Reveal)" },
             content: {
+              openUiRef: "open-ui · 087",
               eyebrow: { ru: "УТРЕННИЙ ДАЙДЖЕСТ", uz: "ERTALABKI DAYJEST" },
               title: {
-                ru: "Пять главных материалов недели — каждую пятницу в 09:00",
-                uz: "Haftaning beshta muhim materiali — har juma soat 09:00 da",
+                ru: "Пять главных материалов недели — в одном письме",
+                uz: "Haftaning beshta muhim materiali — bitta xatda",
               },
               subtitle: {
                 ru: "Более 18 400 читателей в Ташкенте, Самарканде и Бухаре уже получают подборку.",
@@ -260,7 +490,7 @@ function createNewsTemplate(): SiteProject {
               alignX: "center",
               headingFont: "serif",
               headingSize: 36,
-              buttonRadius: 2,
+              buttonRadius: 4,
               paddingTop: 56,
               paddingBottom: 56,
             }),
@@ -268,15 +498,16 @@ function createNewsTemplate(): SiteProject {
           {
             id: "blk-news-footer",
             type: "footer",
-            label: { ru: "Подвал редакции", uz: "Tahririyat podvali" },
+            label: { ru: "Подвал (Dia Mesh)", uz: "Podval (Dia Mesh)" },
             content: {
+              openUiRef: "open-ui · 081",
               footerCopyright: {
                 ru: "© 2026 Тошкент Хроника. Все права защищены.",
                 uz: "© 2026 Toshkent Xronika. Barcha huquqlar himoyalangan.",
               },
               footerNote: {
-                ru: "Ташкент, ул. Тараса Шевченко, 24 · Редакция: desk@toshkentxronika.uz",
-                uz: "Toshkent, Taras Shevchenko ko'chasi, 24 · Tahririyat: desk@toshkentxronika.uz",
+                ru: "Ташкент, ул. Тараса Шевченко, 24 · desk@toshkentxronika.uz",
+                uz: "Toshkent, Taras Shevchenko ko'chasi, 24 · desk@toshkentxronika.uz",
               },
               footerLinks: [
                 { label: { ru: "Главная", uz: "Bosh sahifa" }, href: "index.html" },
@@ -285,8 +516,8 @@ function createNewsTemplate(): SiteProject {
             },
             design: createDefaultDesign({
               sectionTheme: "muted",
-              paddingTop: 36,
-              paddingBottom: 36,
+              paddingTop: 40,
+              paddingBottom: 24,
               headingSize: 22,
             }),
           },
@@ -302,6 +533,7 @@ function createNewsTemplate(): SiteProject {
             type: "hero",
             label: { ru: "О редакции", uz: "Tahririyat haqida" },
             content: {
+              openUiRef: "open-ui · 093/078",
               eyebrow: { ru: "ПРИНЦИПЫ РЕДАКЦИИ", uz: "TAHRIRIYAT TAMOYILLARI" },
               title: {
                 ru: "Факты, контекст и уважение ко времени читателя",
@@ -427,23 +659,55 @@ function createShopTemplate(): SiteProject {
         isHome: true,
         blocks: [
           {
+            id: "blk-shop-nav",
+            type: "navbar",
+            label: { ru: "Навигация (Open UI)", uz: "Navigatsiya (Open UI)" },
+            content: {
+              openUiRef: "open-ui · 051/023",
+              title: { ru: "Qadam Tech", uz: "Qadam Tech" },
+              navLinks: [
+                { label: { ru: "Каталог", uz: "Katalog" }, href: "#feed" },
+                { label: { ru: "Сравнение", uz: "Taqqoslash" }, href: "#compare" },
+                { label: { ru: "Сервис", uz: "Servis" }, href: "#features" },
+              ],
+              primaryCta: { ru: "Корзина", uz: "Savat" },
+            },
+            design: createDefaultDesign({
+              paddingTop: 16,
+              paddingBottom: 16,
+              paddingX: 28,
+              borderWidth: 1,
+              borderColor: "#E2E8F0",
+              buttonRadius: 999,
+            }),
+          },
+          {
             id: "blk-shop-hero",
             type: "hero",
-            label: { ru: "Витрина магазина", uz: "Do'kon vitrinasi" },
+            label: { ru: "Hero · Pill Tap", uz: "Hero · Pill Tap" },
             content: {
-              eyebrow: { ru: "ОФИЦИАЛЬНАЯ ГАРАНТИЯ · ДОСТАВКА ЗА 3 ЧАСА", uz: "RASMIY KAFOLAT · 3 SOATDA YETKAZIB BERISH" },
-              title: {
-                ru: "Техника, которая работает тихо, быстро и без лишних деталей",
-                uz: "Sokin, tezkor va ortiqcha detalsiz ishlaydigan texnika",
+              openUiRef: "open-ui · 093/078",
+              eyebrow: {
+                ru: "ОФИЦИАЛЬНАЯ ГАРАНТИЯ · ДОСТАВКА ЗА 3 ЧАСА",
+                uz: "RASMIY KAFOLAT · 3 SOATDA YETKAZIB BERISH",
               },
+              title: {
+                ru: "Техника, которая работает тихо, быстро и точно",
+                uz: "Sokin, tezkor va aniq ishlaydigan texnika",
+              },
+              heroPills: [
+                { ru: "Qadam Pro", uz: "Qadam Pro" },
+                { ru: "Ultrabook 14", uz: "Ultrabook 14" },
+                { ru: "Titanium S2", uz: "Titanium S2" },
+              ],
               subtitle: {
                 ru: "Подборка проверенных наушников, ноутбуков и часов с прозрачными ценами в UZS и рассрочкой 0%.",
                 uz: "Shaffof UZS narxlari va 0% muddatli to'lov bilan sinalgan quloqchin, noutbuk va soatlar to'plami.",
               },
               primaryCta: { ru: "Смотреть каталог", uz: "Katalogni ko'rish" },
               primaryCtaHref: "#feed",
-              secondaryCta: { ru: "Условия доставки", uz: "Yetkazib berish shartlari" },
-              secondaryCtaHref: "#features",
+              secondaryCta: { ru: "Сравнить", uz: "Taqqoslash" },
+              secondaryCtaHref: "#compare",
               imageUrl: mediaUrl("shop-audio-studio"),
             },
             design: createDefaultDesign({
@@ -458,13 +722,14 @@ function createShopTemplate(): SiteProject {
           {
             id: "blk-shop-feed",
             type: "feed",
-            label: { ru: "Каталог товаров (UZS)", uz: "Mahsulotlar katalogi (UZS)" },
+            label: { ru: "Каталог UZS (Avara)", uz: "UZS katalogi (Avara)" },
             content: {
+              openUiRef: "open-ui · 069",
               eyebrow: { ru: "ВИТРИНА ТОВАРОВ", uz: "MAHSULOTLAR VITRINASI" },
               title: { ru: "Актуальные модели в наличии", uz: "Sotuvdagi dolzarb modellar" },
               subtitle: {
-                ru: "Цены указаны в узбекских сумах (UZS). Выберите категорию для быстрой фильтрации.",
-                uz: "Narxlar o'zbek so'mida (UZS) ko'rsatilgan. Tezkor saralash uchun toifani tanlang.",
+                ru: "Цены указаны в узбекских сумах (UZS). Нажмите «Обзор» на карточке для деталей.",
+                uz: "Narxlar o'zbek so'mida (UZS) ko'rsatilgan. Batafsil ma'lumot uchun «Ko'rish» tugmasini bosing.",
               },
               feedCategoryFilter: "all",
               feedLimit: 8,
@@ -478,10 +743,42 @@ function createShopTemplate(): SiteProject {
             }),
           },
           {
+            id: "blk-shop-compare",
+            type: "compare",
+            label: { ru: "Сравнение (Dub Slide)", uz: "Taqqoslash (Dub Slide)" },
+            content: {
+              openUiRef: "open-ui · 018",
+              eyebrow: { ru: "СЛАЙДЕР СРАВНЕНИЯ", uz: "TAQQOSLASH SLAYDERI" },
+              title: { ru: "Обычный магазин vs Qadam Tech", uz: "Oddiy do'kon vs Qadam Tech" },
+              compare: {
+                leftLabel: { ru: "Обычный", uz: "Oddiy" },
+                rightLabel: { ru: "Qadam Tech", uz: "Qadam Tech" },
+                leftTitle: { ru: "Покупка без гарантии", uz: "Kafolatsiz xarid" },
+                rightTitle: { ru: "Официальный сервис", uz: "Rasmiy servis" },
+                leftPoints: [
+                  { ru: "Ожидание курьера 1–3 дня", uz: "Kuryerni 1–3 kun kutish" },
+                  { ru: "Нет подменного устройства", uz: "Almashtirish qurilmasi yo'q" },
+                  { ru: "Скрытые наценки за рассрочку", uz: "Bo'lib to'lashda yashirin ustama" },
+                ],
+                rightPoints: [
+                  { ru: "Экспресс-доставка за 3 часа по Ташкенту", uz: "Toshkentda 3 soatda tezkor yetkazish" },
+                  { ru: "12 месяцев гарантии и подменный фонд", uz: "12 oy kafolat va almashtirish fondi" },
+                  { ru: "Честные цены в UZS и рассрочка 0%", uz: "Halol UZS narxlari va 0% muddatli to'lov" },
+                ],
+              },
+            },
+            design: createDefaultDesign({
+              sectionTheme: "muted",
+              cardRadius: 16,
+              buttonRadius: 999,
+            }),
+          },
+          {
             id: "blk-shop-features",
             type: "features",
-            label: { ru: "Преимущества сервиса", uz: "Servis afzalliklari" },
+            label: { ru: "Колода сервиса (Stack)", uz: "Servis kolodasi (Stack)" },
             content: {
+              openUiRef: "open-ui · 045",
               eyebrow: { ru: "ПОЧЕМУ QADAM TECH", uz: "NEGA QADAM TECH" },
               title: { ru: "Честный сервис после покупки", uz: "Xariddan keyingi halol servis" },
               items: [
@@ -515,7 +812,6 @@ function createShopTemplate(): SiteProject {
               ],
             },
             design: createDefaultDesign({
-              sectionTheme: "muted",
               columns: 3,
               gap: 20,
               cardRadius: 14,
@@ -525,8 +821,9 @@ function createShopTemplate(): SiteProject {
           {
             id: "blk-shop-footer",
             type: "footer",
-            label: { ru: "Подвал магазина", uz: "Do'kon podvali" },
+            label: { ru: "Подвал (Dia Mesh)", uz: "Podval (Dia Mesh)" },
             content: {
+              openUiRef: "open-ui · 081",
               footerCopyright: {
                 ru: "© 2026 Qadam Tech. Интернет-магазин электроники.",
                 uz: "© 2026 Qadam Tech. Elektronika onlayn do'koni.",
@@ -535,14 +832,12 @@ function createShopTemplate(): SiteProject {
                 ru: "Шоурум: Ташкент, Ц-1, ул. Шахрисабзская, 12 · +998 (71) 200-44-10",
                 uz: "Shourum: Toshkent, M-1, Shahrisabz ko'chasi, 12 · +998 (71) 200-44-10",
               },
-              footerLinks: [
-                { label: { ru: "Каталог", uz: "Katalog" }, href: "index.html" },
-              ],
+              footerLinks: [{ label: { ru: "Каталог", uz: "Katalog" }, href: "index.html" }],
             },
             design: createDefaultDesign({
               sectionTheme: "dark",
               paddingTop: 40,
-              paddingBottom: 40,
+              paddingBottom: 24,
             }),
           },
         ],
@@ -627,18 +922,46 @@ function createBusinessTemplate(): SiteProject {
         isHome: true,
         blocks: [
           {
+            id: "blk-biz-nav",
+            type: "navbar",
+            label: { ru: "Навигация (Open UI)", uz: "Navigatsiya (Open UI)" },
+            content: {
+              openUiRef: "open-ui · 051/023",
+              title: { ru: "VEKTOR / 26", uz: "VEKTOR / 26" },
+              navLinks: [
+                { label: { ru: "Процесс", uz: "Jarayon" }, href: "#tabs" },
+                { label: { ru: "Тарифы", uz: "Tariflar" }, href: "#pricing" },
+                { label: { ru: "Отзывы", uz: "Sharhlar" }, href: "#testimonials" },
+              ],
+              primaryCta: { ru: "Обсудить", uz: "Muhokama" },
+            },
+            design: createDefaultDesign({
+              paddingTop: 16,
+              paddingBottom: 16,
+              borderWidth: 1,
+              borderColor: "#D4D4D8",
+              buttonRadius: 4,
+            }),
+          },
+          {
             id: "blk-biz-hero",
             type: "hero",
-            label: { ru: "Швейцарский Hero", uz: "Shveytsariya Hero" },
+            label: { ru: "Hero · Pill Tap", uz: "Hero · Pill Tap" },
             content: {
+              openUiRef: "open-ui · 093/078",
               eyebrow: { ru: "VEKTOR STUDIO · ТАШКЕНТ / АЛМАТЫ", uz: "VEKTOR STUDIO · TOSHKENT / OLMOTA" },
               title: {
-                ru: "Проектируем сайты и SaaS-продукты, которые продают без лишнего декора",
-                uz: "Ortiqcha bezaksiz sotadigan saytlar va SaaS-mahsulotlarni loyihalaymiz",
+                ru: "Проектируем сайты и SaaS-продукты, которые продают",
+                uz: "Sotadigan saytlar va SaaS-mahsulotlarni loyihalaymiz",
               },
+              heroPills: [
+                { ru: "за 4 недели", uz: "4 haftada" },
+                { ru: "на токенах", uz: "tokenlar bilan" },
+                { ru: "под ключ", uz: "kalit ostida" },
+              ],
               subtitle: {
-                ru: "Чёткая архитектура, измеримая конверсия и запуск на продакшн за 4 недели фиксированными спринтами.",
-                uz: "Aniq arxitektura, o'lchanadigan konversiya va 4 hafta ichida belgilangan sprintlarda ishga tushirish.",
+                ru: "Чёткая архитектура, измеримая конверсия и запуск на продакшн фиксированными спринтами.",
+                uz: "Aniq arxitektura, o'lchanadigan konversiya va belgilangan sprintlarda ishga tushirish.",
               },
               primaryCta: { ru: "Обсудить проект", uz: "Loyihani muhokama qilish" },
               primaryCtaHref: "#pricing",
@@ -660,8 +983,9 @@ function createBusinessTemplate(): SiteProject {
           {
             id: "blk-biz-pricing",
             type: "pricing",
-            label: { ru: "Тарифы спринтов", uz: "Sprint tariflari" },
+            label: { ru: "Тарифы (Billing Pill)", uz: "Tariflar (Billing Pill)" },
             content: {
+              openUiRef: "open-ui · 051",
               eyebrow: { ru: "ПРОЗРАЧНЫЕ ФОРМАТЫ", uz: "SHAFFOF FORMATLAR" },
               title: { ru: "Фиксированный бюджет и сроки", uz: "Belgilangan byudjet va muddat" },
               tiers: [
@@ -727,8 +1051,9 @@ function createBusinessTemplate(): SiteProject {
           {
             id: "blk-biz-testimonials",
             type: "testimonials",
-            label: { ru: "Отзывы клиентов", uz: "Mijozlar fikrlari" },
+            label: { ru: "Отзывы (3D Tilt)", uz: "Sharhlar (3D Tilt)" },
             content: {
+              openUiRef: "open-ui · 053",
               eyebrow: { ru: "ОТЗЫВЫ", uz: "FIKRLAR" },
               title: { ru: "Что говорят руководители продуктов", uz: "Mahsulot rahbarlari nima deydi" },
               testimonials: [
@@ -758,20 +1083,34 @@ function createBusinessTemplate(): SiteProject {
               sectionTheme: "muted",
               columns: 2,
               gap: 24,
-              cardRadius: 4,
+              cardRadius: 8,
               headingSize: 32,
             }),
           },
           {
+            id: "blk-biz-cta",
+            type: "cta",
+            label: { ru: "CTA (3D Card Reveal)", uz: "CTA (3D Card Reveal)" },
+            content: {
+              openUiRef: "open-ui · 087",
+              eyebrow: { ru: "БРОНИРОВАНИЕ СЛОТА", uz: "SLOT BAND QILISH" },
+              title: { ru: "Запустите релиз с фиксированной сметой", uz: "Belgilangan smeta bilan relizni boshlang" },
+              subtitle: { ru: "Покажем прототип первого экрана за 48 часов до подписания договора.", uz: "Shartnomadan oldin 48 soat ichida birinchi ekran prototipini ko'rsatamiz." },
+              primaryCta: { ru: "Запросить расчёт", uz: "Hisob-kitob so'rash" },
+            },
+            design: createDefaultDesign({ sectionTheme: "dark", alignX: "center", buttonRadius: 4 }),
+          },
+          {
             id: "blk-biz-footer",
             type: "footer",
-            label: { ru: "Подвал", uz: "Podval" },
+            label: { ru: "Подвал (Dia Mesh)", uz: "Podval (Dia Mesh)" },
             content: {
+              openUiRef: "open-ui · 081",
               footerCopyright: { ru: "© 2026 Vektor Studio", uz: "© 2026 Vektor Studio" },
               footerNote: { ru: "hello@vektor.uz · Telegram: @vektor_studio", uz: "hello@vektor.uz · Telegram: @vektor_studio" },
               footerLinks: [{ label: { ru: "Главная", uz: "Bosh sahifa" }, href: "index.html" }],
             },
-            design: createDefaultDesign({ sectionTheme: "dark", paddingTop: 36, paddingBottom: 36 }),
+            design: createDefaultDesign({ sectionTheme: "dark", paddingTop: 36, paddingBottom: 24 }),
           },
         ],
       },
@@ -855,22 +1194,49 @@ function createCorporateTemplate(): SiteProject {
         isHome: true,
         blocks: [
           {
+            id: "blk-corp-nav",
+            type: "navbar",
+            label: { ru: "Навигация (Open UI)", uz: "Navigatsiya (Open UI)" },
+            content: {
+              openUiRef: "open-ui · 051/023",
+              title: { ru: "Atlas Logistics", uz: "Atlas Logistics" },
+              navLinks: [
+                { label: { ru: "Метрики", uz: "Ko'rsatkichlar" }, href: "#stats" },
+                { label: { ru: "Маршруты", uz: "Yo'nalishlar" }, href: "#feed" },
+                { label: { ru: "FAQ", uz: "FAQ" }, href: "#faq" },
+              ],
+              primaryCta: { ru: "Ставка", uz: "Tarif" },
+            },
+            design: createDefaultDesign({
+              sectionTheme: "dark",
+              paddingTop: 16,
+              paddingBottom: 16,
+              buttonRadius: 6,
+            }),
+          },
+          {
             id: "blk-corp-hero",
             type: "hero",
-            label: { ru: "Корпоративный Hero", uz: "Korporativ Hero" },
+            label: { ru: "Hero · Pill Tap", uz: "Hero · Pill Tap" },
             content: {
+              openUiRef: "open-ui · 093/078",
               eyebrow: { ru: "ATLAS LOGISTICS · ISO 9001:2015", uz: "ATLAS LOGISTICS · ISO 9001:2015" },
               title: {
-                ru: "Международная логистика и ВЭД с гарантированным SLA",
-                uz: "Kafolatlangan SLA bilan xalqaro logistika va tashqi savdo",
+                ru: "Международная логистика и ВЭД с гарантией",
+                uz: "Kafolatli xalqaro logistika va tashqi savdo",
               },
+              heroPills: [
+                { ru: "99.4% SLA", uz: "99.4% SLA" },
+                { ru: "TAS ↔ EU", uz: "TAS ↔ EU" },
+                { ru: "24/7 трекинг", uz: "24/7 kuzatuv" },
+              ],
               subtitle: {
                 ru: "Доставляем промышленные грузы между Узбекистаном, Китаем, Турцией и ЕС с полным таможенным сопровождением.",
                 uz: "O'zbekiston, Xitoy, Turkiya va Yevropa o'rtasida to'liq bojxona hamrohligi bilan sanoat yuklarini yetkazamiz.",
               },
               primaryCta: { ru: "Рассчитать ставку", uz: "Tarifni hisoblash" },
-              primaryCtaHref: "#cta",
-              secondaryCta: { ru: "Наши направления", uz: "Yo'nalishlarimiz" },
+              primaryCtaHref: "#faq",
+              secondaryCta: { ru: "Направления", uz: "Yo'nalishlar" },
               secondaryCtaHref: "#feed",
               imageUrl: mediaUrl("corporate-logistics-hub"),
             },
@@ -886,8 +1252,9 @@ function createCorporateTemplate(): SiteProject {
           {
             id: "blk-corp-stats",
             type: "stats",
-            label: { ru: "Ключевые показатели", uz: "Asosiy ko'rsatkichlar" },
+            label: { ru: "Метрики (Cursor Timeline)", uz: "Ko'rsatkichlar (Timeline)" },
             content: {
+              openUiRef: "open-ui · 035",
               eyebrow: { ru: "ЦИФРЫ КОМПАНИИ", uz: "KOMPANIYA RAQAMLARI" },
               title: { ru: "Надёжность, подтверждённая договорами", uz: "Shartnomalar bilan tasdiqlangan ishonchlilik" },
               stats: [
@@ -924,6 +1291,7 @@ function createCorporateTemplate(): SiteProject {
             type: "feed",
             label: { ru: "Новости и маршруты", uz: "Yangiliklar va yo'nalishlar" },
             content: {
+              openUiRef: "open-ui · 069",
               eyebrow: { ru: "ПРЕСС-ЦЕНТР", uz: "MATBUOT MARKAZI" },
               title: { ru: "Новые коридоры и события компании", uz: "Yangi yo'laklar va kompaniya yangiliklari" },
               feedCategoryFilter: "all",
@@ -937,10 +1305,34 @@ function createCorporateTemplate(): SiteProject {
             }),
           },
           {
+            id: "blk-corp-faq",
+            type: "faq",
+            label: { ru: "Вопросы B2B (Accordion)", uz: "B2B savollar (Accordion)" },
+            content: {
+              openUiRef: "open-ui · 004",
+              eyebrow: { ru: "ЧАСТЫЕ ВОПРОСЫ", uz: "SAVOLLAR" },
+              title: { ru: "Условия перевозки и ВЭД", uz: "Tashish va bojxona shartlari" },
+              faqs: [
+                {
+                  id: "cf1",
+                  question: { ru: "Работаете ли вы с НДС и безналичной оплатой?", uz: "QQS va pul o'tkazma bilan ishlaysizmi?" },
+                  answer: { ru: "Да, предоставляем полный пакет закрывающих документов и электронную счёт-фактуру.", uz: "Ha, barcha yopuvchi hujjatlar va elektron hisob-faktura taqdim etamiz." },
+                },
+                {
+                  id: "cf2",
+                  question: { ru: "Застрахованы ли грузы на всём маршруте?", uz: "Yuklar butun yo'l davomida sug'urtalanadimi?" },
+                  answer: { ru: "Каждый контейнер покрывается полисом CMR и дополнительным страхованием от всех рисков.", uz: "Har bir konteyner CMR polisi va qo'shimcha sug'urta bilan qoplanadi." },
+                },
+              ],
+            },
+            design: createDefaultDesign({ sectionTheme: "muted", cardRadius: 8 }),
+          },
+          {
             id: "blk-corp-footer",
             type: "footer",
-            label: { ru: "Корпоративный подвал", uz: "Korporativ podval" },
+            label: { ru: "Подвал (Dia Mesh)", uz: "Podval (Dia Mesh)" },
             content: {
+              openUiRef: "open-ui · 081",
               footerCopyright: {
                 ru: "© 2026 Atlas Logistics LLC. Все права защищены.",
                 uz: "© 2026 Atlas Logistics MChJ. Barcha huquqlar himoyalangan.",
@@ -951,7 +1343,7 @@ function createCorporateTemplate(): SiteProject {
               },
               footerLinks: [{ label: { ru: "Главная", uz: "Bosh sahifa" }, href: "index.html" }],
             },
-            design: createDefaultDesign({ sectionTheme: "dark", paddingTop: 36, paddingBottom: 36 }),
+            design: createDefaultDesign({ sectionTheme: "dark", paddingTop: 36, paddingBottom: 24 }),
           },
         ],
       },
@@ -959,76 +1351,57 @@ function createCorporateTemplate(): SiteProject {
   };
 }
 
-export interface BlockCatalogItem {
-  type: Exclude<BlockType, "chrome">;
-  name: { ru: string; uz: string };
-  description: { ru: string; uz: string };
-}
-
-export const BLOCK_CATALOG: BlockCatalogItem[] = [
-  {
-    type: "hero",
-    name: { ru: "Обложка (Hero)", uz: "Muqova (Hero)" },
-    description: { ru: "Заголовок, оффер, 2 кнопки и фото", uz: "Sarlavha, taklif, 2 tugma va rasm" },
-  },
-  {
-    type: "features",
-    name: { ru: "Преимущества (Сетка)", uz: "Afzalliklar (Tarmoq)" },
-    description: { ru: "Карточки с тегами и описаниями (1–4 колонки)", uz: "Teg va tavsifli kartalar (1–4 ustun)" },
-  },
-  {
-    type: "feed",
-    name: { ru: "Лента записей CMS", uz: "CMS yozuvlar lentasi" },
-    description: { ru: "Динамический вывод статей или товаров с фильтром", uz: "Maqola yoki tovarlarni filtr bilan chiqarish" },
-  },
-  {
-    type: "stats",
-    name: { ru: "Показатели и цифры", uz: "Ko'rsatkichlar va raqamlar" },
-    description: { ru: "Ключевые метрики компании в моноширинном стиле", uz: "Kompaniyaning asosiy ko'rsatkichlari" },
-  },
-  {
-    type: "pricing",
-    name: { ru: "Тарифы и планы", uz: "Tariflar va rejalar" },
-    description: { ru: "Сравнение пакетов услуг с ценами в UZS", uz: "UZS narxlari bilan paketlarni taqqoslash" },
-  },
-  {
-    type: "testimonials",
-    name: { ru: "Отзывы клиентов", uz: "Mijozlar sharhlari" },
-    description: { ru: "Цитаты клиентов с должностью и компанией", uz: "Lavozim va kompaniya bilan mijoz iqtiboslari" },
-  },
-  {
-    type: "cta",
-    name: { ru: "Призыв к действию (CTA)", uz: "Harakatga chaqiruv (CTA)" },
-    description: { ru: "Контрастная секция с кнопкой захвата", uz: "Kontrastli bo'lim va asosiy tugma" },
-  },
-  {
-    type: "footer",
-    name: { ru: "Подвал сайта (Footer)", uz: "Sayt podvali (Footer)" },
-    description: { ru: "Копирайт, контакты и навигационные ссылки", uz: "Mualliflik huquqi, kontaktlar va havolalar" },
-  },
-];
-
 export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): BlockInstance {
   const id = `blk-${type}-${Math.random().toString(36).slice(2, 8)}`;
   switch (type) {
+    case "navbar":
+      return {
+        id,
+        type: "navbar",
+        label: { ru: "Шапка (Pill Navbar)", uz: "Yuqori menyu (Pill)" },
+        content: {
+          openUiRef: "open-ui · 051/023",
+          title: { ru: "Forma Brand", uz: "Forma Brand" },
+          navLinks: [
+            { label: { ru: "Продукт", uz: "Mahsulot" }, href: "#features" },
+            { label: { ru: "Тарифы", uz: "Tariflar" }, href: "#pricing" },
+            { label: { ru: "Вопросы", uz: "Savollar" }, href: "#faq" },
+          ],
+          primaryCta: { ru: "Начать", uz: "Boshlash" },
+        },
+        design: createDefaultDesign({
+          paddingTop: 16,
+          paddingBottom: 16,
+          paddingX: 28,
+          buttonRadius: 999,
+          borderWidth: 1,
+          borderColor: "#E5E7EB",
+        }),
+      };
     case "hero":
       return {
         id,
         type: "hero",
-        label: { ru: "Обложка (Hero)", uz: "Muqova (Hero)" },
+        label: { ru: "Обложка (Pill Tap Hero)", uz: "Muqova (Pill Tap Hero)" },
         content: {
-          eyebrow: { ru: "НОВЫЙ РАЗДЕЛ", uz: "YANGI BO'LIM" },
+          openUiRef: "open-ui · 093/078",
+          eyebrow: { ru: "OPEN UI · HERO", uz: "OPEN UI · HERO" },
           title: {
-            ru: "Сильный заголовок с конкретным предложением",
-            uz: "Aniq taklifga ega kuchli sarlavha",
+            ru: "Создавайте сайты, которые реагируют на каждый жест",
+            uz: "Har bir harakatga javob beruvchi saytlar yarating",
           },
+          heroPills: [
+            { ru: "быстрее", uz: "tezroq" },
+            { ru: "точнее", uz: "aniqroq" },
+            { ru: "без кода", uz: "kodsiz" },
+          ],
           subtitle: {
-            ru: "Кликните по любому тексту на холсте, чтобы отредактировать его прямо на месте, или настройте вёрстку справа.",
-            uz: "Joyida tahrirlash uchun holstdagi istalgan matnni bosing yoki o'ng panelda dizaynni sozlang.",
+            ru: "Нажимайте на цветную пилюлю в заголовке, чтобы переключить акцент — паттерн из Graphical 093.",
+            uz: "Aksentni almashtirish uchun sarlavhadagi pillyulani bosing — Graphical 093 namunasi.",
           },
           primaryCta: { ru: "Начать работу", uz: "Ishni boshlash" },
           primaryCtaHref: "#",
-          secondaryCta: { ru: "Узнать больше", uz: "Batafsil" },
+          secondaryCta: { ru: "Подробнее", uz: "Batafsil" },
           secondaryCtaHref: "#",
           imageUrl: mediaUrl("business-swiss-grid"),
         },
@@ -1038,9 +1411,10 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
       return {
         id,
         type: "features",
-        label: { ru: "Преимущества", uz: "Afzalliklar" },
+        label: { ru: "Колода карточек (Stack)", uz: "Karta kolodasi (Stack)" },
         content: {
-          eyebrow: { ru: "ПРЕИМУЩЕСТВА", uz: "AFZALLIKLAR" },
+          openUiRef: "open-ui · 045",
+          eyebrow: { ru: "CARD STACK", uz: "CARD STACK" },
           title: { ru: "Три причины выбрать наш подход", uz: "Bizning yondashuvni tanlashning uch sababi" },
           items: [
             {
@@ -1065,12 +1439,73 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
         },
         design: createDefaultDesign({ columns: 3, gap: 20, headingSize: 34 }),
       };
+    case "tabs":
+      return {
+        id,
+        type: "tabs",
+        label: { ru: "Мульти-вкладки (Tabs)", uz: "Multi-tablar (Tabs)" },
+        content: {
+          openUiRef: "open-ui · 067/051",
+          eyebrow: { ru: "MULTIGRAPH TABS", uz: "MULTIGRAPH TABS" },
+          title: { ru: "Переключайтесь между режимами продукта", uz: "Mahsulot rejimlari o'rtasida almashing" },
+          tabs: [
+            {
+              id: "tb-1",
+              label: { ru: "Скорость", uz: "Tezlik" },
+              badge: { ru: "CORE ENGINE", uz: "CORE ENGINE" },
+              heading: { ru: "Мгновенная реакция на каждый клик и жест", uz: "Har bir bosishga bir zumda javob" },
+              body: { ru: "Переключение с плавным переходом без рывков макета — по паттерну Ferrari Luce 067 и Aave 051.", uz: "Ferrari Luce 067 va Aave 051 namunalari bo'yicha silliq almashish." },
+              metricValue: { ru: "60 FPS", uz: "60 FPS" },
+              metricLabel: { ru: "плавность анимации", uz: "animatsiya silliqligi" },
+            },
+            {
+              id: "tb-2",
+              label: { ru: "Контроль", uz: "Nazorat" },
+              badge: { ru: "DESIGN TOKENS", uz: "DESIGN TOKENS" },
+              heading: { ru: "Единая система стилей для всех экранов", uz: "Barcha ekranlar uchun yagona stil tizimi" },
+              body: { ru: "Меняйте палитру, отступы и адаптив Desktop/Tablet/Mobile в одном инспекторе.", uz: "Ranglar va oraliqlarni bitta inspektorda boshqaring." },
+              metricValue: { ru: "100%", uz: "100%" },
+              metricLabel: { ru: "автономный ZIP-экспорт", uz: "avtonom ZIP eksport" },
+            },
+          ],
+        },
+        design: createDefaultDesign({ sectionTheme: "muted", cardRadius: 12, buttonRadius: 999 }),
+      };
+    case "compare":
+      return {
+        id,
+        type: "compare",
+        label: { ru: "Сравнение (Slide Compare)", uz: "Taqqoslash (Compare)" },
+        content: {
+          openUiRef: "open-ui · 018",
+          eyebrow: { ru: "SLIDE TO COMPARE", uz: "SLIDE TO COMPARE" },
+          title: { ru: "Сравните подходы ползунком", uz: "Yondashuvlarni slayder bilan solishtiring" },
+          compare: {
+            leftLabel: { ru: "До", uz: "Oldin" },
+            rightLabel: { ru: "После", uz: "Keyin" },
+            leftTitle: { ru: "Шаблонная ручная сборка", uz: "Shablonli qo'lda yig'ish" },
+            rightTitle: { ru: "Сборка на Open UI блоках", uz: "Open UI bloklarida yig'ish" },
+            leftPoints: [
+              { ru: "Две недели на базовую вёрстку", uz: "Asosiy verstka uchun ikki hafta" },
+              { ru: "Разрозненные отступы и стили", uz: "Tarqoq oraliqlar va stillar" },
+              { ru: "Нет перевода RU / UZ", uz: "RU / UZ tarjimasi yo'q" },
+            ],
+            rightPoints: [
+              { ru: "Готовый прототип за один вечер", uz: "Bir kechada tayyor prototip" },
+              { ru: "DevTools-контроль всех расстояний", uz: "Barcha oraliqlarning DevTools nazorati" },
+              { ru: "Двуязычный автономный ZIP в 1 клик", uz: "1 bosishda ikki tilli avtonom ZIP" },
+            ],
+          },
+        },
+        design: createDefaultDesign({ cardRadius: 14, buttonRadius: 999 }),
+      };
     case "feed":
       return {
         id,
         type: "feed",
-        label: { ru: "Лента записей CMS", uz: "CMS yozuvlar lentasi" },
+        label: { ru: "Лента и витрина (Sheet)", uz: "Lenta va vitrina (Sheet)" },
         content: {
+          openUiRef: "open-ui · 069",
           eyebrow: { ru: "КАТАЛОГ / ЛЕНТА", uz: "KATALOG / LENTA" },
           title: { ru: "Актуальные записи", uz: "Dolzarb yozuvlar" },
           feedCategoryFilter: "all",
@@ -1082,9 +1517,10 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
       return {
         id,
         type: "stats",
-        label: { ru: "Показатели", uz: "Ko'rsatkichlar" },
+        label: { ru: "Метрики (Timeline Stats)", uz: "Ko'rsatkichlar (Stats)" },
         content: {
-          eyebrow: { ru: "В ЦИФРАХ", uz: "RAQAMLARDA" },
+          openUiRef: "open-ui · 035",
+          eyebrow: { ru: "TIMELINE & METRICS", uz: "TIMELINE & METRICS" },
           title: { ru: "Измеримые результаты", uz: "O'lchanadigan natijalar" },
           stats: [
             { id: "st-1", value: { ru: "98%", uz: "98%" }, label: { ru: "Довольных клиентов", uz: "Mamnun mijozlar" }, note: { ru: "По опросам 2026 года", uz: "2026-yil so'rovlariga ko'ra" } },
@@ -1098,8 +1534,9 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
       return {
         id,
         type: "pricing",
-        label: { ru: "Тарифы", uz: "Tariflar" },
+        label: { ru: "Тарифы (Billing Pill)", uz: "Tariflar (Billing Pill)" },
         content: {
+          openUiRef: "open-ui · 051",
           eyebrow: { ru: "ТАРИФЫ", uz: "TARIFLAR" },
           title: { ru: "Выберите подходящий план", uz: "Mos rejani tanlang" },
           tiers: [
@@ -1107,7 +1544,7 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
               id: "pr-1",
               name: { ru: "Старт", uz: "Start" },
               price: { ru: "4 500 000 UZS", uz: "4 500 000 UZS" },
-              period: { ru: "разово", uz: "bir martalik" },
+              period: { ru: "в месяц", uz: "oyiga" },
               description: { ru: "Базовый запуск для малого бизнеса.", uz: "Kichik biznes uchun asosiy ishga tushirish." },
               ctaLabel: { ru: "Выбрать", uz: "Tanlash" },
               features: [{ ru: "До 5 страниц", uz: "5 tagacha sahifa" }, { ru: "RU / UZ локализация", uz: "RU / UZ lokalizatsiya" }],
@@ -1116,7 +1553,7 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
               id: "pr-2",
               name: { ru: "Бизнес", uz: "Biznes" },
               price: { ru: "11 900 000 UZS", uz: "11 900 000 UZS" },
-              period: { ru: "разово", uz: "bir martalik" },
+              period: { ru: "в месяц", uz: "oyiga" },
               highlighted: true,
               description: { ru: "Полный комплект с каталогом и SEO.", uz: "Katalog va SEO bilan to'liq to'plam." },
               ctaLabel: { ru: "Заказать", uz: "Buyurtma" },
@@ -1130,8 +1567,9 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
       return {
         id,
         type: "testimonials",
-        label: { ru: "Отзывы", uz: "Sharhlar" },
+        label: { ru: "Отзывы (3D Tilt Deck)", uz: "Sharhlar (3D Tilt)" },
         content: {
+          openUiRef: "open-ui · 053",
           eyebrow: { ru: "ОТЗЫВЫ", uz: "SHARHLAR" },
           title: { ru: "Опыт наших клиентов", uz: "Mijozlarimiz tajribasi" },
           testimonials: [
@@ -1142,16 +1580,48 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
               role: { ru: "Операционный директор", uz: "Operatsion direktor" },
               company: { ru: "SilkWay Group", uz: "SilkWay Group" },
             },
+            {
+              id: "tm-2",
+              quote: { ru: "Новые интерактивные блоки Open UI выглядят на голову выше стандартных конструкторов.", uz: "Yangi Open UI interaktiv bloklari oddiy konstruktorlardan ancha ustun ko'rinadi." },
+              author: { ru: "Дилноза Умарова", uz: "Dilnoza Umarova" },
+              role: { ru: "Дизайн-лид", uz: "Dizayn-lid" },
+              company: { ru: "Tashkent Digital", uz: "Tashkent Digital" },
+            },
           ],
         },
         design: createDefaultDesign({ columns: 2, gap: 24, headingSize: 32 }),
+      };
+    case "faq":
+      return {
+        id,
+        type: "faq",
+        label: { ru: "Вопросы (Accordion FAQ)", uz: "Savollar (Accordion)" },
+        content: {
+          openUiRef: "open-ui · 004",
+          eyebrow: { ru: "FAQ · ACCORDION", uz: "FAQ · ACCORDION" },
+          title: { ru: "Ответы на частые вопросы", uz: "Ko'p so'raladigan savollar" },
+          faqs: [
+            {
+              id: "faq-1",
+              question: { ru: "Можно ли выгрузить сайт без привязки к платформе?", uz: "Saytni platformasiz eksport qilish mumkinmi?" },
+              answer: { ru: "Да, нажмите «Экспорт ZIP» — вы получите чистые HTML, CSS, JS и все .webp-изображения.", uz: "Ha, «ZIP eksport» tugmasini bosing — toza HTML, CSS, JS va barcha .webp rasmlarni olasiz." },
+            },
+            {
+              id: "faq-2",
+              question: { ru: "Работают ли интерактивные блоки в мобильной версии?", uz: "Interaktiv bloklar mobil versiyada ishlaydimi?" },
+              answer: { ru: "Все 12 блоков Open UI адаптивны и поддерживают отдельные стили для Tablet и Mobile.", uz: "Barcha 12 ta Open UI bloki Tablet va Mobile uchun alohida stillarni qo'llab-quvvatlaydi." },
+            },
+          ],
+        },
+        design: createDefaultDesign({ cardRadius: 10 }),
       };
     case "cta":
       return {
         id,
         type: "cta",
-        label: { ru: "Призыв к действию", uz: "Harakatga chaqiruv" },
+        label: { ru: "CTA (3D Card Reveal)", uz: "CTA (3D Card Reveal)" },
         content: {
+          openUiRef: "open-ui · 087",
           eyebrow: { ru: "ГОТОВЫ НАЧАТЬ?", uz: "BOSHLASHGA TAYYORMISIZ?" },
           title: { ru: "Запустите обновлённый сайт уже на этой неделе", uz: "Yangilangan saytni shu haftaning o'zida ishga tushiring" },
           subtitle: { ru: "Оставьте заявку — мы подготовим расчёт и прототип за 24 часа.", uz: "Ariza qoldiring — 24 soat ichida hisob-kitob va prototip tayyorlaymiz." },
@@ -1164,13 +1634,14 @@ export function createBlockFromCatalog(type: Exclude<BlockType, "chrome">): Bloc
       return {
         id,
         type: "footer",
-        label: { ru: "Подвал сайта", uz: "Sayt podvali" },
+        label: { ru: "Подвал (Dia Mesh Footer)", uz: "Podval (Dia Mesh)" },
         content: {
+          openUiRef: "open-ui · 081",
           footerCopyright: { ru: "© 2026 Ваша компания", uz: "© 2026 Sizning kompaniyangiz" },
           footerNote: { ru: "Ташкент, Узбекистан · info@example.uz", uz: "Toshkent, O'zbekiston · info@example.uz" },
           footerLinks: [{ label: { ru: "Главная", uz: "Bosh sahifa" }, href: "index.html" }],
         },
-        design: createDefaultDesign({ sectionTheme: "dark", paddingTop: 36, paddingBottom: 36 }),
+        design: createDefaultDesign({ sectionTheme: "dark", paddingTop: 36, paddingBottom: 24 }),
       };
   }
 }

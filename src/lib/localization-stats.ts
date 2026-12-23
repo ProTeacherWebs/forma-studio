@@ -80,6 +80,31 @@ export function getBlockLocStatus(block: BlockInstance): LocStatus {
     checkPair(st.label.ru, st.label.uz);
     checkPair(st.note.ru, st.note.uz);
   }
+  for (const pill of block.content.heroPills ?? []) {
+    checkPair(pill.ru, pill.uz);
+  }
+  for (const nav of block.content.navLinks ?? []) {
+    checkPair(nav.label.ru, nav.label.uz);
+  }
+  for (const tb of block.content.tabs ?? []) {
+    checkPair(tb.label.ru, tb.label.uz);
+    checkPair(tb.badge.ru, tb.badge.uz);
+    checkPair(tb.heading.ru, tb.heading.uz);
+    checkPair(tb.body.ru, tb.body.uz);
+    checkPair(tb.metricLabel.ru, tb.metricLabel.uz);
+  }
+  if (block.content.compare) {
+    checkPair(block.content.compare.leftLabel.ru, block.content.compare.leftLabel.uz);
+    checkPair(block.content.compare.rightLabel.ru, block.content.compare.rightLabel.uz);
+    checkPair(block.content.compare.leftTitle.ru, block.content.compare.leftTitle.uz);
+    checkPair(block.content.compare.rightTitle.ru, block.content.compare.rightTitle.uz);
+    block.content.compare.leftPoints.forEach((p) => checkPair(p.ru, p.uz));
+    block.content.compare.rightPoints.forEach((p) => checkPair(p.ru, p.uz));
+  }
+  for (const fq of block.content.faqs ?? []) {
+    checkPair(fq.question.ru, fq.question.uz);
+    checkPair(fq.answer.ru, fq.answer.uz);
+  }
 
   return {
     ruOk: ruCount > 0,
@@ -159,6 +184,27 @@ export function getProjectLocalizationReport(
         track(st.label);
         track(st.note);
       }
+      blk.content.heroPills?.forEach((p) => track(p));
+      blk.content.navLinks?.forEach((n) => track(n.label));
+      for (const tb of blk.content.tabs ?? []) {
+        track(tb.label);
+        track(tb.badge);
+        track(tb.heading);
+        track(tb.body);
+        track(tb.metricLabel);
+      }
+      if (blk.content.compare) {
+        track(blk.content.compare.leftLabel);
+        track(blk.content.compare.rightLabel);
+        track(blk.content.compare.leftTitle);
+        track(blk.content.compare.rightTitle);
+        blk.content.compare.leftPoints.forEach((p) => track(p));
+        blk.content.compare.rightPoints.forEach((p) => track(p));
+      }
+      for (const fq of blk.content.faqs ?? []) {
+        track(fq.question);
+        track(fq.answer);
+      }
     }
   }
 
@@ -228,6 +274,36 @@ export function extractBlockTranslatableMap(
     if (st.label[sourceLang]?.trim()) out[`stats.${i}.label`] = st.label[sourceLang];
     if (st.note[sourceLang]?.trim()) out[`stats.${i}.note`] = st.note[sourceLang];
   });
+  block.content.heroPills?.forEach((p, i) => {
+    if (p[sourceLang]?.trim()) out[`heroPills.${i}`] = p[sourceLang];
+  });
+  block.content.navLinks?.forEach((n, i) => {
+    if (n.label[sourceLang]?.trim()) out[`navLinks.${i}`] = n.label[sourceLang];
+  });
+  block.content.tabs?.forEach((tb, i) => {
+    if (tb.label[sourceLang]?.trim()) out[`tabs.${i}.label`] = tb.label[sourceLang];
+    if (tb.badge[sourceLang]?.trim()) out[`tabs.${i}.badge`] = tb.badge[sourceLang];
+    if (tb.heading[sourceLang]?.trim()) out[`tabs.${i}.heading`] = tb.heading[sourceLang];
+    if (tb.body[sourceLang]?.trim()) out[`tabs.${i}.body`] = tb.body[sourceLang];
+    if (tb.metricLabel[sourceLang]?.trim()) out[`tabs.${i}.metricLabel`] = tb.metricLabel[sourceLang];
+  });
+  if (block.content.compare) {
+    const cmp = block.content.compare;
+    if (cmp.leftLabel[sourceLang]?.trim()) out["compare.leftLabel"] = cmp.leftLabel[sourceLang];
+    if (cmp.rightLabel[sourceLang]?.trim()) out["compare.rightLabel"] = cmp.rightLabel[sourceLang];
+    if (cmp.leftTitle[sourceLang]?.trim()) out["compare.leftTitle"] = cmp.leftTitle[sourceLang];
+    if (cmp.rightTitle[sourceLang]?.trim()) out["compare.rightTitle"] = cmp.rightTitle[sourceLang];
+    cmp.leftPoints.forEach((p, i) => {
+      if (p[sourceLang]?.trim()) out[`compare.leftPoints.${i}`] = p[sourceLang];
+    });
+    cmp.rightPoints.forEach((p, i) => {
+      if (p[sourceLang]?.trim()) out[`compare.rightPoints.${i}`] = p[sourceLang];
+    });
+  }
+  block.content.faqs?.forEach((fq, i) => {
+    if (fq.question[sourceLang]?.trim()) out[`faqs.${i}.question`] = fq.question[sourceLang];
+    if (fq.answer[sourceLang]?.trim()) out[`faqs.${i}.answer`] = fq.answer[sourceLang];
+  });
 
   return out;
 }
@@ -291,6 +367,36 @@ export function applyBlockTranslatedMap(
   clone.content.stats?.forEach((st, i) => {
     if (map[`stats.${i}.label`]?.trim()) st.label[targetLang] = map[`stats.${i}.label`];
     if (map[`stats.${i}.note`]?.trim()) st.note[targetLang] = map[`stats.${i}.note`];
+  });
+  clone.content.heroPills?.forEach((p, i) => {
+    if (map[`heroPills.${i}`]?.trim()) p[targetLang] = map[`heroPills.${i}`];
+  });
+  clone.content.navLinks?.forEach((n, i) => {
+    if (map[`navLinks.${i}`]?.trim()) n.label[targetLang] = map[`navLinks.${i}`];
+  });
+  clone.content.tabs?.forEach((tb, i) => {
+    if (map[`tabs.${i}.label`]?.trim()) tb.label[targetLang] = map[`tabs.${i}.label`];
+    if (map[`tabs.${i}.badge`]?.trim()) tb.badge[targetLang] = map[`tabs.${i}.badge`];
+    if (map[`tabs.${i}.heading`]?.trim()) tb.heading[targetLang] = map[`tabs.${i}.heading`];
+    if (map[`tabs.${i}.body`]?.trim()) tb.body[targetLang] = map[`tabs.${i}.body`];
+    if (map[`tabs.${i}.metricLabel`]?.trim()) tb.metricLabel[targetLang] = map[`tabs.${i}.metricLabel`];
+  });
+  if (clone.content.compare) {
+    const cmp = clone.content.compare;
+    if (map["compare.leftLabel"]?.trim()) cmp.leftLabel[targetLang] = map["compare.leftLabel"];
+    if (map["compare.rightLabel"]?.trim()) cmp.rightLabel[targetLang] = map["compare.rightLabel"];
+    if (map["compare.leftTitle"]?.trim()) cmp.leftTitle[targetLang] = map["compare.leftTitle"];
+    if (map["compare.rightTitle"]?.trim()) cmp.rightTitle[targetLang] = map["compare.rightTitle"];
+    cmp.leftPoints.forEach((p, i) => {
+      if (map[`compare.leftPoints.${i}`]?.trim()) p[targetLang] = map[`compare.leftPoints.${i}`];
+    });
+    cmp.rightPoints.forEach((p, i) => {
+      if (map[`compare.rightPoints.${i}`]?.trim()) p[targetLang] = map[`compare.rightPoints.${i}`];
+    });
+  }
+  clone.content.faqs?.forEach((fq, i) => {
+    if (map[`faqs.${i}.question`]?.trim()) fq.question[targetLang] = map[`faqs.${i}.question`];
+    if (map[`faqs.${i}.answer`]?.trim()) fq.answer[targetLang] = map[`faqs.${i}.answer`];
   });
 
   return clone;

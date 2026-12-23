@@ -89,8 +89,13 @@ export function ContentInspector({
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between gap-2 rounded-lg border border-[#272B33] bg-[#1E2128] p-3">
         <div className="min-w-0">
-          <div className="font-mono-num text-[10px] uppercase tracking-wider text-[#9CA3AF]">
-            {block.type} · {lang.toUpperCase()}
+          <div className="flex items-center gap-1.5 font-mono-num text-[10px] uppercase tracking-wider text-[#9CA3AF]">
+            <span>{block.type} · {lang.toUpperCase()}</span>
+            {block.content.openUiRef && (
+              <span className="rounded bg-[#2563EB]/20 px-1.5 py-0.5 text-[9px] font-semibold text-[#93C5FD]">
+                {block.content.openUiRef}
+              </span>
+            )}
           </div>
           <div className="truncate text-sm font-semibold text-[#F3F4F6]">
             {block.label[lang] || block.label.ru}
@@ -196,11 +201,11 @@ export function ContentInspector({
       {/* Стандартные текстовые поля */}
       {block.type !== "chrome" && block.type !== "footer" && (
         <>
-          {renderLocInput("Надзаголовок (Eyebrow)", "eyebrow")}
-          {renderLocInput("Заголовок", "title", true)}
+          {block.type !== "navbar" && renderLocInput("Надзаголовок (Eyebrow)", "eyebrow")}
+          {renderLocInput(block.type === "navbar" ? "Название бренда" : "Заголовок", "title", block.type !== "navbar")}
           {(block.type === "hero" || block.type === "cta" || block.type === "feed") &&
             renderLocInput("Подзаголовок", "subtitle", true)}
-          {(block.type === "hero" || block.type === "cta") &&
+          {(block.type === "navbar" || block.type === "hero" || block.type === "cta") &&
             renderLocInput("Основная кнопка", "primaryCta")}
           {block.type === "hero" && renderLocInput("Вторая кнопка", "secondaryCta")}
         </>

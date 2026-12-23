@@ -52,11 +52,12 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
     const beforeCount = await blocksLocator.count();
 
     await page.getByTestId("left-tab-blocks").click();
+    await expect(page.getByTestId("left-panel")).toContainText("21ar/open-ui");
     await canvasScroll.evaluate((el) => {
       el.scrollTop = 0;
     });
     await page
-      .getByTestId("catalog-add-cta")
+      .getByTestId("catalog-add-faq")
       .dragTo(page.getByTestId("canvas-block-blk-shop-hero"), {
         targetPosition: { x: 100, y: 12 },
       });
@@ -67,6 +68,11 @@ test("Forma Studio full E2E workflow", async ({ page, request }) => {
 
     await page.getByTestId("btn-redo").click();
     await expect(blocksLocator).toHaveCount(beforeCount + 1);
+
+    // Проверка интерактивных Open UI элементов (FAQ аккордеон и Hero Pill)
+    await page.getByTestId("openui-faq-btn-faq-2").click();
+    await expect(page.getByTestId("openui-faq-item-faq-2")).toContainText("Tablet");
+    await page.getByTestId("openui-hero-pill").click();
 
     // 3. Настройка ползунков и отдельных стилей под Mobile
     await page.getByTestId("canvas-block-blk-shop-hero").click();
